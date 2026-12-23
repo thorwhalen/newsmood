@@ -92,9 +92,15 @@ def test_a_failed_refresh_leaves_the_prices_that_are_there(
     asked = dict(end="2024-02-15", cache_root=str(tmp_path))
     prices = get_ohlcv("SPY", start="2024-01-02", **asked)
     assert len(prices) == len(pd.bdate_range("2024-01-02", "2024-02-15"))
-    assert "may have a gap" in caplog.text
+    assert "may be missing" in caplog.text
     with pytest.raises(ConnectionError):  # older prices are not there
         get_ohlcv("SPY", start="2023-01-02", **asked)
+    # yfinance itself answers most failures with an empty frame
+    monkeypatch.setattr(sys.modules["yfinance"], "download", lambda *a, **k: pd.DataFrame())
+    caplog.clear()
+    prices = get_ohlcv("SPY", start="2023-01-02", **asked)
+    assert prices.index.min() == pd.Timestamp("2024-01-01")
+    assert "may be missing" in caplog.text
 
 
 def test_no_start_with_a_cache_of_an_earlier_version(downloads, tmp_path):

@@ -237,12 +237,12 @@ def get_ohlcv(
         except Exception as e:
             if cached is None or not _spans(cached, start_ts, end_ts):
                 raise
-            _logger.warning(
-                "Could not refresh the OHLCV cache for %s, which may have a gap: %s",
-                ticker,
-                e,
-            )
+            _logger.warning("Failed to download prices for %s: %s", ticker, e)
             new = pd.DataFrame()
+        if new.empty and cached is not None:  # yfinance answers most failures so
+            _logger.warning(
+                "No new prices for %s: some that were asked for may be missing", ticker
+            )
         if isinstance(new.columns, pd.MultiIndex):
             new.columns = new.columns.get_level_values(0)
         if not new.empty:
