@@ -43,6 +43,7 @@ datetime.date(2025, 3, 17)
 import logging
 import os
 import pathlib
+import re
 from bisect import bisect_right
 from datetime import date, datetime, time
 from typing import Any, Iterable, Optional, Union
@@ -137,6 +138,23 @@ def _ensure_cache_dir(root: str) -> None:
     pathlib.Path(root).mkdir(parents=True, exist_ok=True)
 
 
+#: where a cached frame keeps the earliest start it was fetched for (parquet keeps it)
+_FETCHED_FROM = "fetched_from"
+
+
+def _naive(when: Union[str, date, datetime]) -> pd.Timestamp:
+    """``when`` as a timestamp without a timezone, like the index of the prices."""
+    return pd.Timestamp(when).tz_localize(None)
+
+
+def _lacks_history(cached: pd.DataFrame, start: Optional[pd.Timestamp]) -> bool:
+    """Whether sessions between ``start`` and the first cached one may be missing."""
+    if start is None or start >= cached.index.min():
+        return False
+    fetched_from = cached.attrs.get(_FETCHED_FROM)
+    return fetched_from is None or start < pd.Timestamp(fetched_from)
+
+
 def get_ohlcv(
     ticker: str,
     *,
@@ -148,9 +166,11 @@ def get_ohlcv(
 ) -> pd.DataFrame:
     """Return a daily OHLCV DataFrame for ``ticker``, with a parquet cache.
 
-    The cache is keyed by ticker and stores the full available history; on
+    The cache is keyed by ticker and stores the history fetched so far; on
     subsequent calls a slice is returned without hitting the network unless
-    ``force_refresh=True`` or the requested ``end`` extends beyond cached data.
+    ``force_refresh=True``, the requested ``end`` extends beyond cached data, or
+    the requested ``start`` precedes what was fetched. In that last case the whole
+    history from ``start`` is fetched again, so that it is adjusted as one.
 
     Returns
     -------
@@ -159,7 +179,8 @@ def get_ohlcv(
     """
     _ensure_cache_dir(cache_root)
     cache_file = _cache_path(ticker, cache_root)
-    end_ts = pd.Timestamp(end) if end is not None else pd.Timestamp.utcnow()
+    start_ts = _naive(start) if start is not None else None
+    end_ts = _naive(end if end is not None else pd.Timestamp.now("UTC"))
 
     cached: Optional[pd.DataFrame] = None
     if cache_file.exists() and not force_refresh:
@@ -169,24 +190,29 @@ def get_ohlcv(
             _logger.warning("Failed to read OHLCV cache for %s: %s", ticker, e)
             cached = None
 
+    if cached is not None and cached.empty:
+        cached = None
+    lacks_history = cached is not None and _lacks_history(cached, start_ts)
     need_fetch = (
-        force_refresh
-        or cached is None
-        or cached.empty
+        cached is None
+        or lacks_history
         or cached.index.max() < (end_ts - pd.Timedelta(days=2))
     )
 
     if need_fetch:
         import yfinance as yf
 
-        fetch_start = pd.Timestamp(start)
-        if cached is not None and not cached.empty:
+        fetch_start = pd.Timestamp(start_ts)
+        fetch_end = end_ts if end is not None else None
+        if lacks_history:
+            fetch_end = None
+        elif cached is not None:
             # Refetch only the tail
             fetch_start = max(fetch_start, cached.index.max() - pd.Timedelta(days=7))
         new = yf.download(
             ticker,
             start=fetch_start.strftime("%Y-%m-%d"),
-            end=end_ts.strftime("%Y-%m-%d") if end is not None else None,
+            end=fetch_end.strftime("%Y-%m-%d") if fetch_end is not None else None,
             auto_adjust=auto_adjust,
             progress=False,
             threads=False,
@@ -195,11 +221,15 @@ def get_ohlcv(
             new.columns = new.columns.get_level_values(0)
         if not new.empty:
             new.index = pd.to_datetime(new.index).tz_localize(None)
-            if cached is not None and not cached.empty:
+            fetched_from = str(fetch_start.date())
+            if cached is not None:
                 full = pd.concat([cached, new])
                 full = full[~full.index.duplicated(keep="last")].sort_index()
+                if not lacks_history:
+                    fetched_from = cached.attrs.get(_FETCHED_FROM)
             else:
                 full = new
+            full.attrs = {_FETCHED_FROM: fetched_from} if fetched_from else {}
             try:
                 full.to_parquet(cache_file)
             except Exception as e:
@@ -210,11 +240,13 @@ def get_ohlcv(
         return pd.DataFrame(columns=["Open", "High", "Low", "Close", "Volume"])
 
     mask = pd.Series(True, index=cached.index)
-    if start is not None:
-        mask &= cached.index >= pd.Timestamp(start)
+    if start_ts is not None:
+        mask &= cached.index >= start_ts
     if end is not None:
         mask &= cached.index <= end_ts
-    return cached.loc[mask].copy()
+    prices = cached.loc[mask].copy()
+    prices.attrs = {}
+    return prices
 
 
 def forward_returns(
@@ -240,6 +272,22 @@ def forward_returns(
     for h in horizons:
         out[f"ret_{h}d"] = log_close.shift(-int(h)) - log_close
     return out
+
+
+def _horizon_of(returns) -> int:
+    """How many sessions each of these forward returns spans.
+
+    Told by ``attrs["horizon"]``, else by a name such as :func:`forward_returns` gives;
+    1 when neither is there.
+
+    >>> _horizon_of(pd.Series([0.1], name="SPY_ret_5d")), _horizon_of([0.1])
+    (5, 1)
+    """
+    horizon = getattr(returns, "attrs", {}).get("horizon")
+    if horizon is None:
+        named = re.search(r"(?:^|_)ret_(\d+)d$", str(getattr(returns, "name", "")))
+        horizon = named.group(1) if named else 1
+    return max(int(horizon), 1)
 
 
 # -- High-level: news → target frame ----------------------------------------

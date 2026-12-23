@@ -1,0 +1,77 @@
+"""The price cache brings the history and the end that are asked for. Offline: made-up prices."""
+
+import sys
+import types
+
+import pandas as pd
+import pytest
+
+from newsmood.targets import get_ohlcv
+
+LISTED = "2021-03-01"  # no sessions before
+
+
+@pytest.fixture
+def downloads(monkeypatch):
+    """The (start, end) of each download, answered from a made-up price history."""
+    asked = []
+    today = pd.Timestamp.now("UTC").tz_localize(None).normalize()
+    index = pd.bdate_range(LISTED, today)
+    history = pd.DataFrame(
+        {c: range(1, len(index) + 1) for c in ("Open", "High", "Low", "Close", "Volume")},
+        index=index,
+    )
+
+    def download(ticker, *, start, end, **kwargs):
+        asked.append((start, end))
+        stop = pd.Timestamp(end) if end else today + pd.Timedelta(days=1)
+        rows = (history.index >= pd.Timestamp(start)) & (history.index < stop)
+        return history[rows].copy()
+
+    monkeypatch.setitem(sys.modules, "yfinance", types.SimpleNamespace(download=download))
+    return asked
+
+
+def test_an_earlier_start_brings_the_earlier_history(downloads, tmp_path):
+    get_ohlcv("SPY", start="2024-01-01", end="2024-03-01", cache_root=str(tmp_path))
+    prices = get_ohlcv("SPY", start="2022-01-03", end="2022-03-01", cache_root=str(tmp_path))
+    assert prices.index.min() == pd.Timestamp("2022-01-03")
+    assert prices.index.max() == pd.Timestamp("2022-03-01")
+    assert len(downloads) == 2
+    again = get_ohlcv("SPY", start="2022-02-01", end="2024-02-01", cache_root=str(tmp_path))
+    assert len(downloads) == 2 and len(again) == len(pd.bdate_range("2022-02-01", "2024-02-01"))
+
+
+def test_a_start_before_the_listing_is_asked_for_once(downloads, tmp_path):
+    for start in ("2020-01-01", "2020-01-01", "2020-06-01"):
+        prices = get_ohlcv("NEW", start=start, end="2021-06-01", cache_root=str(tmp_path))
+        assert prices.index.min() == pd.Timestamp(LISTED)
+    assert len(downloads) == 1
+    # still so after the tail has been brought up to date
+    get_ohlcv("NEW", start="2020-01-01", end="2022-06-01", cache_root=str(tmp_path))
+    get_ohlcv("NEW", start="2020-01-01", end="2022-06-01", cache_root=str(tmp_path))
+    assert len(downloads) == 2
+
+
+def test_a_cache_of_an_earlier_version_is_completed(downloads, tmp_path):
+    old = get_ohlcv("SPY", start="2024-01-01", end="2024-03-01", cache_root=str(tmp_path))
+    old.to_parquet(tmp_path / "SPY.parquet")  # says nothing of what it was fetched for
+    prices = get_ohlcv("SPY", start="2023-01-02", end="2024-02-01", cache_root=str(tmp_path))
+    assert prices.index.min() == pd.Timestamp("2023-01-02")
+
+
+def test_no_end_twice(downloads, tmp_path):
+    first = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))
+    second = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))
+    assert first.equals(second) and len(first) > 200
+
+
+def test_bounds_with_a_timezone(downloads, tmp_path):
+    bounds = dict(
+        start=pd.Timestamp("2024-01-02", tz="US/Eastern"),
+        end=pd.Timestamp("2024-03-01", tz="US/Eastern"),
+    )
+    for _ in range(2):
+        prices = get_ohlcv("SPY", **bounds, cache_root=str(tmp_path))
+        assert prices.index.min() == pd.Timestamp("2024-01-02")
+    assert len(downloads) == 1

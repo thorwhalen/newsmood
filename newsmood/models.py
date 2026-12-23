@@ -22,6 +22,8 @@ from typing import Callable, Iterable, Iterator, Optional, Sequence
 import numpy as np
 import pandas as pd
 
+from newsmood.targets import _horizon_of
+
 
 # -- Splits ------------------------------------------------------------------
 
@@ -139,7 +141,12 @@ def long_short_sharpe(
     For each session, go long if ``y_pred > 0``, short if ``y_pred < 0``, scale
     by 1; realized return is ``sign(y_pred) * y_true``. Optional per-trade
     transaction cost in basis points is subtracted when the sign flips.
+
+    Returns over ``h`` sessions (a Series named like ``ret_5d``) are held for ``h``
+    sessions: there are ``252 / h`` such periods in a year, and a position replaces
+    the one taken ``h`` sessions before.
     """
+    horizon = _horizon_of(y_true)
     a = pd.Series(y_true, dtype=float)
     b = pd.Series(y_pred, dtype=float)
     mask = a.notna() & b.notna()
@@ -150,14 +157,14 @@ def long_short_sharpe(
     sig = np.sign(b)
     pnl = sig * a
     if cost_bps > 0:
-        flips = (sig != sig.shift(1)).astype(int)
-        flips.iloc[0] = 1  # entering the first position costs too
+        # entering the first position costs too
+        flips = (sig != sig.shift(horizon)).astype(int)
         pnl = pnl - flips * (cost_bps / 1e4)
     std = pnl.std(ddof=1)
     if std == 0 or not np.isfinite(std):
         return float("nan")
     # Annualize assuming 252 trading sessions
-    return float((pnl.mean() / std) * np.sqrt(252))
+    return float((pnl.mean() / std) * np.sqrt(252 / horizon))
 
 
 # -- Fit / predict -----------------------------------------------------------
@@ -226,7 +233,8 @@ def evaluate_walk_forward(
         Optional callable ``(train_df, target_name) -> list[selected_features]``.
         Called *inside each fold* on the **train slice only** — this avoids the
         look-ahead leakage that occurs when feature selection is run globally
-        before splitting. The selector chooses among ``feature_cols``.
+        before splitting. The selector chooses among ``feature_cols``: the train
+        slice it gets has those columns and the target, no other.
     """
     if panel.empty:
         return WalkForwardResult(target=target, per_fold=pd.DataFrame(), predictions=pd.DataFrame())
@@ -259,7 +267,8 @@ def evaluate_walk_forward(
         if feature_selector is None:
             cols_this_fold = feature_cols
         else:
-            train_df = work.iloc[tr]
+            seen = [c for c in dict.fromkeys(feature_cols) if c != target]
+            train_df = work.iloc[tr][seen + [target]]
             cols_this_fold = list(feature_selector(train_df, target))
             if not cols_this_fold:
                 cols_this_fold = feature_cols  # fall back
@@ -276,7 +285,9 @@ def evaluate_walk_forward(
                 "ic": information_coefficient(y_test, y_pred),
                 "rank_ic": rank_information_coefficient(y_test, y_pred),
                 "sign_acc": sign_accuracy(y_test, y_pred),
-                "sharpe": long_short_sharpe(y_test, y_pred, cost_bps=cost_bps),
+                "sharpe": long_short_sharpe(
+                    pd.Series(y_test, name=target), y_pred, cost_bps=cost_bps
+                ),
             }
         )
         pred_records.append(
@@ -294,6 +305,8 @@ def evaluate_walk_forward(
     predictions = (
         pd.concat(pred_records) if pred_records else pd.DataFrame(columns=["y_true", "y_pred", "fold"])
     )
+    # for the backtest, since the column is called y_true whatever the target
+    predictions.attrs["horizon"] = _horizon_of(work[target])
     return WalkForwardResult(
         target=target,
         per_fold=per_fold,
