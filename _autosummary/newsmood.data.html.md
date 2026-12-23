@@ -87,7 +87,7 @@ use the underlying parquet directly.
 >>> vec = view['<some_doc_id>']
 ```
 
-### newsmood.data.cached_embedding_store(, local=None, eager_remote=False)
+### newsmood.data.cached_embedding_store(`*`, local=None, eager_remote=False)
 
 Build a [`CachedEmbeddingStore`](#newsmood.data.CachedEmbeddingStore) over the default local cache.
 
@@ -100,7 +100,7 @@ Build a [`CachedEmbeddingStore`](#newsmood.data.CachedEmbeddingStore) over the d
 * **Return type:**
   [`CachedEmbeddingStore`](#newsmood.data.CachedEmbeddingStore)
 
-### newsmood.data.download_artifact(filename, , repo_id='thorwhalen/newsmood-data', repo_type='dataset', revision=None)
+### newsmood.data.download_artifact(filename, `*`, repo_id='thorwhalen/newsmood-data', repo_type='dataset', revision=None)
 
 Download an HF dataset artifact (cached). Returns the local path.
 
@@ -110,7 +110,7 @@ HF cache under `~/.cache/huggingface/hub/`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.data.hf_embedding_cache(, repo_id='thorwhalen/newsmood-data', filename='embeddings.parquet', revision=None)
+### newsmood.data.hf_embedding_cache(`*`, repo_id='thorwhalen/newsmood-data', filename='embeddings.parquet', revision=None)
 
 Return an [`EmbeddingsParquetView`](#newsmood.data.EmbeddingsParquetView) backed by an HF parquet.
 
@@ -120,14 +120,14 @@ calls reuse the cached file.
 * **Return type:**
   [`EmbeddingsParquetView`](#newsmood.data.EmbeddingsParquetView)
 
-### newsmood.data.hf_news_dataframe(, repo_id='thorwhalen/newsmood-data', filename='news.parquet', revision=None)
+### newsmood.data.hf_news_dataframe(`*`, repo_id='thorwhalen/newsmood-data', filename='news.parquet', revision=None)
 
 Load the canonical news DataFrame from an HF dataset.
 
 * **Return type:**
   `DataFrame`
 
-### newsmood.data.pack_all_to_staging(, staging_dir='/home/runner/.cache/newsmood/staging', include_raw=True, include_ohlcv=True, verbose=True)
+### newsmood.data.pack_all_to_staging(`*`, staging_dir='/home/runner/.cache/newsmood/staging', include_raw=True, include_ohlcv=True, verbose=True)
 
 Build every artifact under one staging directory and return paths.
 
@@ -137,7 +137,7 @@ Caller then uploads `staging_dir` to the HF Hub via
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### newsmood.data.pack_embeddings_to_parquet(source=None, , out_path, dtype='float32', chunk_size=25000, verbose=True)
+### newsmood.data.pack_embeddings_to_parquet(source=None, `*`, out_path, dtype='float32', chunk_size=25000, verbose=True)
 
 Pack a doc_id → vector mapping into a single parquet file.
 
@@ -152,7 +152,7 @@ Pack a doc_id → vector mapping into a single parquet file.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.data.pack_news_to_parquet(, out_path, source=None, searches_root=None, since=None, until=None, verbose=True)
+### newsmood.data.pack_news_to_parquet(`*`, out_path, source=None, searches_root=None, since=None, until=None, verbose=True)
 
 Run the full ingest and write the canonical DataFrame as parquet.
 
@@ -161,21 +161,21 @@ See [`newsmood.ingest.ingest_searches()`](newsmood.ingest.html.md#newsmood.inges
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.data.pack_ohlcv_to_dir(, ohlcv_root=None, out_dir, verbose=True)
+### newsmood.data.pack_ohlcv_to_dir(`*`, ohlcv_root=None, out_dir, verbose=True)
 
 Copy existing per-ticker OHLCV parquet files to a staging directory.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.data.pack_raw_searches_to_tarball(, searches_root=None, out_path, compression='gz', verbose=True)
+### newsmood.data.pack_raw_searches_to_tarball(`*`, searches_root=None, out_path, compression='gz', verbose=True)
 
 Tar up the raw JSON snapshot tree (for full reproducibility).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.data.upload_staging_to_hf(, staging_dir='/home/runner/.cache/newsmood/staging', repo_id='thorwhalen/newsmood-data', commit_message='Update artifacts', private=False, token=None, verbose=True)
+### newsmood.data.upload_staging_to_hf(`*`, staging_dir='/home/runner/.cache/newsmood/staging', repo_id='thorwhalen/newsmood-data', commit_message='Update artifacts', private=False, token=None, verbose=True)
 
 Push a staging directory to an HF Dataset.
 

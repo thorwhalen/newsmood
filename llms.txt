@@ -2,11 +2,10 @@
 
 > Tools to do semantic analysis on news
 
-
 ## Pages
 
 - [newsmood](index.html.md): News-embedding trading-signal research substrate. Ingests financial news,
-- [API reference](api.html.md): | &#96;newsmood&#96;   | newsmood — news-embedding trading signals.   |
+- [API reference](api.html.md): | newsmood | newsmood — news-embedding trading signals. |
 - [newsmood](_autosummary/newsmood.html.md): newsmood — news-embedding trading signals.
 - [newsmood.clusters](_autosummary/newsmood.clusters.html.md): Cluster-bucket features.
 - [newsmood.data](_autosummary/newsmood.data.html.md): Pack local artifacts for publishing and download-on-miss from HF.
@@ -19,7 +18,7 @@
 - [newsmood.select](_autosummary/newsmood.select.html.md): Feature selection + regularization tuning for the news panel.
 - [newsmood.targets](_autosummary/newsmood.targets.html.md): Price targets for news-driven prediction.
 - [newsmood.tickers](_autosummary/newsmood.tickers.html.md): Per-ticker article matching: lightweight regex-based NER.
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-22 18:50 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 19:45 UTC from commit 4c15b69 on branch main, for newsmoo...
 
 ## Optional
 

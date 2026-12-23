@@ -44,7 +44,7 @@ source. Junk (paywall placeholders, empty text) is filtered out by default.
 | [`iter_canonical_rows`](#newsmood.ingest.iter_canonical_rows)(store, \*[, source, ...])    | Iterate canonical rows from a `dol.JsonFiles`-style store.            |
 | [`ingest_searches`](#newsmood.ingest.ingest_searches)(store, \*[, source, since, ...]) | Read a searches store and return a canonical `DataFrame`.             |
 
-### newsmood.ingest.ingest_searches(store, , source=None, since=None, until=None, dedupe=True)
+### newsmood.ingest.ingest_searches(store, `*`, source=None, since=None, until=None, dedupe=True)
 
 Read a searches store and return a canonical `DataFrame`.
 
@@ -61,7 +61,7 @@ Read a searches store and return a canonical `DataFrame`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.ingest.iter_canonical_rows(store, , source=None, since=None, until=None)
+### newsmood.ingest.iter_canonical_rows(store, `*`, source=None, since=None, until=None)
 
 Iterate canonical rows from a `dol.JsonFiles`-style store.
 
@@ -76,7 +76,7 @@ Iterate canonical rows from a `dol.JsonFiles`-style store.
 * **Return type:**
   [`Iterator`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)]
 
-### newsmood.ingest.make_doc_id(text, , hash_len=16)
+### newsmood.ingest.make_doc_id(text, `*`, hash_len=16)
 
 SHA-1-based, lowercase-normalized content hash.
 

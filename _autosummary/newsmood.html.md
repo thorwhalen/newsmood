@@ -215,7 +215,7 @@ Aggregate metrics across folds (mean).
 * **Return type:**
   `Series`
 
-### newsmood.align_news_series_to_sessions(news_ts, sessions, , market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.align_news_series_to_sessions(news_ts, sessions, `*`, market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Vectorized variant of [`align_news_to_session()`](#newsmood.align_news_to_session) over a Series.
 
@@ -225,7 +225,7 @@ with `news_ts.index`.
 * **Return type:**
   `Series`
 
-### newsmood.align_news_to_session(news_ts, sessions, , market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.align_news_to_session(news_ts, sessions, `*`, market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Return the anchor-session date for a single news timestamp.
 
@@ -237,21 +237,21 @@ See module docstring for the alignment rule.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`date`](https://docs.python.org/3/library/datetime.html#datetime.date)]
 
-### newsmood.annualized_sharpe(pnl, , periods_per_year=252)
+### newsmood.annualized_sharpe(pnl, `*`, periods_per_year=252)
 
 Sharpe ratio = mean / std × √(periods_per_year). NaN if too few samples.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.annualized_sortino(pnl, , periods_per_year=252)
+### newsmood.annualized_sortino(pnl, `*`, periods_per_year=252)
 
 Sortino = mean / downside-std × √(periods_per_year).
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.attach_cluster_id(df, model, , vec_col='vector', out_col='cluster')
+### newsmood.attach_cluster_id(df, model, `*`, vec_col='vector', out_col='cluster')
 
 Return a copy of `df` with cluster IDs in `out_col`.
 
@@ -260,7 +260,7 @@ Rows whose vector is missing get `-1`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.attach_targets(news_df, , tickers=('SPY',), horizons=(1, 5, 20), start=None, end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, ts_col='ts', market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.attach_targets(news_df, `*`, tickers=('SPY',), horizons=(1, 5, 20), start=None, end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, ts_col='ts', market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Attach forward-return columns to `news_df` via session alignment.
 
@@ -282,7 +282,7 @@ first ticker — sessions for all tickers should agree within US equities.
   valid anchor session (e.g. `ts` past the available OHLCV history) are
   kept with NaN target columns — callers should drop NaNs before fitting.
 
-### newsmood.attach_targets_per_ticker(feature_panel, , horizons=(1, 5), cache_root=None, ts_col='session')
+### newsmood.attach_targets_per_ticker(feature_panel, `*`, horizons=(1, 5), cache_root=None, ts_col='session')
 
 Attach per-ticker forward returns to a `(ticker, session)`-indexed panel.
 
@@ -293,7 +293,7 @@ then joins them onto the panel as columns `ret_<h>d`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.attach_tickers(df, , universe={'AAPL': ['Apple'], 'ABBV': ['AbbVie'], 'ADBE': ['Adobe'], 'AMD': ['Advanced Micro Devices', 'AMD'], 'AMZN': ['Amazon'], 'AVGO': ['Broadcom'], 'BA': ['Boeing'], 'BAC': ['Bank of America'], 'BRK-B': ['Berkshire Hathaway', 'Berkshire'], 'C': ['Citigroup', 'Citi'], 'CAT': ['Caterpillar'], 'COIN': ['Coinbase'], 'COST': ['Costco'], 'CRM': ['Salesforce'], 'CVX': ['Chevron'], 'DIS': ['Disney', 'Walt Disney'], 'GE': ['GE Aerospace', 'General Electric'], 'GOOGL': ['Alphabet', 'Google'], 'GS': ['Goldman Sachs'], 'HD': ['Home Depot'], 'INTC': ['Intel'], 'IWM': ['Russell 2000 ETF', 'iShares Russell 2000'], 'JNJ': ['Johnson & Johnson'], 'JPM': ['JPMorgan', 'JP Morgan', 'JPMorgan Chase'], 'KO': ['Coca-Cola', 'Coca Cola'], 'LLY': ['Eli Lilly', 'Lilly'], 'MA': ['Mastercard'], 'MCD': ["McDonald's", 'McDonalds'], 'META': ['Meta Platforms', 'Meta', 'Facebook'], 'MRK': ['Merck'], 'MS': ['Morgan Stanley'], 'MSFT': ['Microsoft'], 'MSTR': ['MicroStrategy', 'Strategy'], 'NFLX': ['Netflix'], 'NKE': ['Nike'], 'NVDA': ['NVIDIA', 'Nvidia'], 'ORCL': ['Oracle'], 'PEP': ['PepsiCo', 'Pepsi'], 'PFE': ['Pfizer'], 'PG': ['Procter & Gamble', 'P&G'], 'QCOM': ['Qualcomm'], 'QQQ': ['Invesco QQQ', 'Nasdaq 100 ETF'], 'SBUX': ['Starbucks'], 'SPY': ['S&P 500 ETF', 'SPDR S&P 500'], 'T': ['AT&T'], 'TGT': ['Target Corp'], 'TMUS': ['T-Mobile'], 'TSLA': ['Tesla'], 'UNH': ['UnitedHealth', 'United Health'], 'V': ['Visa'], 'VZ': ['Verizon'], 'WFC': ['Wells Fargo'], 'WMT': ['Walmart', 'Wal-Mart'], 'XOM': ['ExxonMobil', 'Exxon']}, text_col='text_to_embed', out_col='tickers')
+### newsmood.attach_tickers(df, `*`, universe={'AAPL': ['Apple'], 'ABBV': ['AbbVie'], 'ADBE': ['Adobe'], 'AMD': ['Advanced Micro Devices', 'AMD'], 'AMZN': ['Amazon'], 'AVGO': ['Broadcom'], 'BA': ['Boeing'], 'BAC': ['Bank of America'], 'BRK-B': ['Berkshire Hathaway', 'Berkshire'], 'C': ['Citigroup', 'Citi'], 'CAT': ['Caterpillar'], 'COIN': ['Coinbase'], 'COST': ['Costco'], 'CRM': ['Salesforce'], 'CVX': ['Chevron'], 'DIS': ['Disney', 'Walt Disney'], 'GE': ['GE Aerospace', 'General Electric'], 'GOOGL': ['Alphabet', 'Google'], 'GS': ['Goldman Sachs'], 'HD': ['Home Depot'], 'INTC': ['Intel'], 'IWM': ['Russell 2000 ETF', 'iShares Russell 2000'], 'JNJ': ['Johnson & Johnson'], 'JPM': ['JPMorgan', 'JP Morgan', 'JPMorgan Chase'], 'KO': ['Coca-Cola', 'Coca Cola'], 'LLY': ['Eli Lilly', 'Lilly'], 'MA': ['Mastercard'], 'MCD': ["McDonald's", 'McDonalds'], 'META': ['Meta Platforms', 'Meta', 'Facebook'], 'MRK': ['Merck'], 'MS': ['Morgan Stanley'], 'MSFT': ['Microsoft'], 'MSTR': ['MicroStrategy', 'Strategy'], 'NFLX': ['Netflix'], 'NKE': ['Nike'], 'NVDA': ['NVIDIA', 'Nvidia'], 'ORCL': ['Oracle'], 'PEP': ['PepsiCo', 'Pepsi'], 'PFE': ['Pfizer'], 'PG': ['Procter & Gamble', 'P&G'], 'QCOM': ['Qualcomm'], 'QQQ': ['Invesco QQQ', 'Nasdaq 100 ETF'], 'SBUX': ['Starbucks'], 'SPY': ['S&P 500 ETF', 'SPDR S&P 500'], 'T': ['AT&T'], 'TGT': ['Target Corp'], 'TMUS': ['T-Mobile'], 'TSLA': ['Tesla'], 'UNH': ['UnitedHealth', 'United Health'], 'V': ['Visa'], 'VZ': ['Verizon'], 'WFC': ['Wells Fargo'], 'WMT': ['Walmart', 'Wal-Mart'], 'XOM': ['ExxonMobil', 'Exxon']}, text_col='text_to_embed', out_col='tickers')
 
 Return a copy of `df` with an added `tickers` column (list[str]).
 
@@ -302,15 +302,21 @@ Articles with no matches get an empty list.
 * **Return type:**
   `DataFrame`
 
-### newsmood.backtest(y_true, y_pred, , sizing='tanh', sizing_kwargs=None, cost_bps=1.0, periods_per_year=252)
+### newsmood.backtest(y_true, y_pred, `*`, sizing='tanh', sizing_kwargs=None, cost_bps=1.0, periods_per_year=252)
 
 Run a single-asset, single-signal backtest.
 
 * **Parameters:**
   * **y_true** (`Series`) – Aligned Series of realized forward returns and model predictions
-    (same index ordering).
+    (same index ordering). The horizon of the returns is read from the
+    name of `y_true` (`ret_5d`, `SPY_ret_5d`) or from its
+    `attrs["horizon"]`, and is one session when neither tells. There must
+    be a return for each session: rename returns sampled every `h` sessions.
   * **y_pred** (`Series`) – Aligned Series of realized forward returns and model predictions
-    (same index ordering).
+    (same index ordering). The horizon of the returns is read from the
+    name of `y_true` (`ret_5d`, `SPY_ret_5d`) or from its
+    `attrs["horizon"]`, and is one session when neither tells. There must
+    be a return for each session: rename returns sampled every `h` sessions.
   * **sizing** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Name of a sizing function in `SIZING_FUNCS` (`"sign"`,
     `"tanh"`, `"decile"`) or a custom callable
     `(pd.Series) -> pd.Series`.
@@ -325,11 +331,11 @@ Run a single-asset, single-signal backtest.
      in basis points
     of NAV. `1.0` = 1bp = 0.01%. Default 1 bp is realistic for SPY-
     like ETFs at retail brokers.
-  * **periods_per_year** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – For annualization.
+  * **periods_per_year** ([`int`](https://docs.python.org/3/builtins/functions.html#int)) – Sessions in a year, for annualization.
 * **Return type:**
   [`BacktestResult`](#newsmood.BacktestResult)
 
-### newsmood.backtest_walk_forward(walk_forward_predictions, , y_true_col='y_true', y_pred_col='y_pred', sizing='tanh', sizing_kwargs=None, cost_bps=1.0, periods_per_year=252)
+### newsmood.backtest_walk_forward(walk_forward_predictions, `*`, y_true_col='y_true', y_pred_col='y_pred', sizing='tanh', sizing_kwargs=None, cost_bps=1.0, periods_per_year=252)
 
 Backtest from the long-form predictions DataFrame produced by
 [`newsmood.models.evaluate_walk_forward()`](newsmood.models.html.md#newsmood.models.evaluate_walk_forward).
@@ -339,10 +345,14 @@ The DataFrame must have a session-date index and the columns
 full series (so fold boundaries pay turnover only if positions actually
 flip there).
 
+The horizon of the returns travels in `attrs["horizon"]` of the predictions.
+A merge, a join or a CSV file loses it, and the returns then count as one-session
+ones: rename the column to `ret_<h>d` (and pass `y_true_col`) in that case.
+
 * **Return type:**
   [`BacktestResult`](#newsmood.BacktestResult)
 
-### newsmood.build_seed_embeddings(seeds, , cache, model=None, embedder=None)
+### newsmood.build_seed_embeddings(seeds, `*`, cache, model=None, embedder=None)
 
 Embed each seed prompt (via the shared cache) — returns `{name: vector}`.
 
@@ -352,7 +362,7 @@ news embeddings.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.cached_embedding_store(, local=None, eager_remote=False)
+### newsmood.cached_embedding_store(`*`, local=None, eager_remote=False)
 
 Build a [`CachedEmbeddingStore`](#newsmood.CachedEmbeddingStore) over the default local cache.
 
@@ -375,7 +385,7 @@ is stored in its own file, named `<doc_id>`.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.deterministic_dummy_embedder(, dim=16)
+### newsmood.deterministic_dummy_embedder(`*`, dim=16)
 
 Return a deterministic toy embedder for tests / cost-free dry runs.
 
@@ -392,7 +402,7 @@ True
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.download_artifact(filename, , repo_id='thorwhalen/newsmood-data', repo_type='dataset', revision=None)
+### newsmood.download_artifact(filename, `*`, repo_id='thorwhalen/newsmood-data', repo_type='dataset', revision=None)
 
 Download an HF dataset artifact (cached). Returns the local path.
 
@@ -402,7 +412,7 @@ HF cache under `~/.cache/huggingface/hub/`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.drop_high_correlation(panel, , target, threshold=0.95, feature_cols=None)
+### newsmood.drop_high_correlation(panel, `*`, target, threshold=0.95, feature_cols=None)
 
 Drop one of each pair of features with `|corr| > threshold`.
 
@@ -413,7 +423,7 @@ each redundant pair.
 * **Return type:**
   `DataFrame`
 
-### newsmood.drop_low_variance(panel, , target=None, min_std=1e-06, feature_cols=None)
+### newsmood.drop_low_variance(panel, `*`, target=None, min_std=1e-06, feature_cols=None)
 
 Drop features whose stdev is below `min_std`.
 
@@ -423,7 +433,7 @@ other than `target` is treated as a feature.
 * **Return type:**
   `DataFrame`
 
-### newsmood.embed_dataframe(df, , cache, model=None, batch_size=512, embedder=None, on_batch=None, text_col='text_to_embed', id_col='doc_id', vector_col='vector')
+### newsmood.embed_dataframe(df, `*`, cache, model=None, batch_size=512, embedder=None, on_batch=None, text_col='text_to_embed', id_col='doc_id', vector_col='vector')
 
 Add a `vector` column to `df` by embedding `text_col` via cache.
 
@@ -432,7 +442,7 @@ A defensive copy is made; the input `df` is not mutated.
 * **Return type:**
   `DataFrame`
 
-### newsmood.embed_doc_ids(pairs, , cache, model=None, batch_size=512, embedder=None, on_batch=None)
+### newsmood.embed_doc_ids(pairs, `*`, cache, model=None, batch_size=512, embedder=None, on_batch=None)
 
 Embed `(doc_id, text)` pairs, hitting the cache by `doc_id`.
 
@@ -460,7 +470,7 @@ cache.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.evaluate_walk_forward(panel, , target, feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=0.0, feature_selector=None)
+### newsmood.evaluate_walk_forward(panel, `*`, target, feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=0.0, feature_selector=None)
 
 Walk-forward Ridge baseline over a session-level panel.
 
@@ -471,11 +481,12 @@ feature values are dropped before training.
   **feature_selector** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`DataFrame`, [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]]) – Optional callable `(train_df, target_name) -> list[selected_features]`.
   Called *inside each fold* on the **train slice only** — this avoids the
   look-ahead leakage that occurs when feature selection is run globally
-  before splitting. The selector chooses among `feature_cols`.
+  before splitting. The selector chooses among `feature_cols`: the train
+  slice it gets has those columns and the target, no other.
 * **Return type:**
   [`WalkForwardResult`](newsmood.models.html.md#newsmood.models.WalkForwardResult)
 
-### newsmood.explode_to_ticker_rows(df, , ticker_col='tickers')
+### newsmood.explode_to_ticker_rows(df, `*`, ticker_col='tickers')
 
 Explode a `tickers` list column to one row per (article, ticker).
 
@@ -485,7 +496,7 @@ Articles with zero matches are dropped. The new column is named `ticker`
 * **Return type:**
   `DataFrame`
 
-### newsmood.fit_news_clusters(df, , n_clusters=64, vec_col='vector', sample_size=None, random_state=None, normalize=True, \*\*kmeans_kwargs)
+### newsmood.fit_news_clusters(df, `*`, n_clusters=64, vec_col='vector', sample_size=None, random_state=None, normalize=True, \*\*kmeans_kwargs)
 
 Fit a K-Means codebook on `df[vec_col]`.
 
@@ -503,14 +514,14 @@ Fit a K-Means codebook on `df[vec_col]`.
 * **Returns:**
   Fitted model (callable on new vectors).
 
-### newsmood.fit_predict_ridge(X_train, y_train, X_test, , alpha=1.0)
+### newsmood.fit_predict_ridge(X_train, y_train, X_test, `*`, alpha=1.0)
 
 Standard-scale + Ridge fit, return test predictions.
 
 * **Return type:**
   `ndarray`
 
-### newsmood.forward_returns(prices, , horizons=(1, 5, 20), price_col='Close')
+### newsmood.forward_returns(prices, `*`, horizons=(1, 5, 20), price_col='Close')
 
 Compute forward log returns over the given session-count horizons.
 
@@ -524,13 +535,16 @@ named `ret_<h>d`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.get_ohlcv(ticker, , start='2020-01-01', end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, auto_adjust=True)
+### newsmood.get_ohlcv(ticker, `*`, start='2020-01-01', end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, auto_adjust=True)
 
 Return a daily OHLCV DataFrame for `ticker`, with a parquet cache.
 
-The cache is keyed by ticker and stores the full available history; on
+The cache is keyed by ticker and stores the history fetched so far; on
 subsequent calls a slice is returned without hitting the network unless
-`force_refresh=True` or the requested `end` extends beyond cached data.
+`force_refresh=True`, the requested `end` extends beyond cached data, or
+the requested `start` precedes what was fetched. In that last case the whole
+history from `start` is fetched again, so that it is adjusted as one. The cached
+sessions have no gap: a later `start` still brings all of them up to `end`.
 
 * **Return type:**
   `DataFrame`
@@ -538,7 +552,7 @@ subsequent calls a slice is returned without hitting the network unless
   DataFrame with columns `[Open, High, Low, Close, Volume]` and a
   `DatetimeIndex` of session dates (timezone-naive, US/Eastern in spirit).
 
-### newsmood.hf_embedding_cache(, repo_id='thorwhalen/newsmood-data', filename='embeddings.parquet', revision=None)
+### newsmood.hf_embedding_cache(`*`, repo_id='thorwhalen/newsmood-data', filename='embeddings.parquet', revision=None)
 
 Return an [`EmbeddingsParquetView`](#newsmood.EmbeddingsParquetView) backed by an HF parquet.
 
@@ -548,7 +562,7 @@ calls reuse the cached file.
 * **Return type:**
   [`EmbeddingsParquetView`](newsmood.data.html.md#newsmood.data.EmbeddingsParquetView)
 
-### newsmood.hf_news_dataframe(, repo_id='thorwhalen/newsmood-data', filename='news.parquet', revision=None)
+### newsmood.hf_news_dataframe(`*`, repo_id='thorwhalen/newsmood-data', filename='news.parquet', revision=None)
 
 Load the canonical news DataFrame from an HF dataset.
 
@@ -574,7 +588,7 @@ Pearson IC. `NaN`-tolerant; returns `nan` if insufficient data.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.ingest_searches(store, , source=None, since=None, until=None, dedupe=True)
+### newsmood.ingest_searches(store, `*`, source=None, since=None, until=None, dedupe=True)
 
 Read a searches store and return a canonical `DataFrame`.
 
@@ -591,7 +605,7 @@ Read a searches store and return a canonical `DataFrame`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.iter_canonical_rows(store, , source=None, since=None, until=None)
+### newsmood.iter_canonical_rows(store, `*`, source=None, since=None, until=None)
 
 Iterate canonical rows from a `dol.JsonFiles`-style store.
 
@@ -613,7 +627,7 @@ Load an InferenceModel produced by [`save_model()`](#newsmood.save_model).
 * **Return type:**
   [`InferenceModel`](newsmood.infer.html.md#newsmood.infer.InferenceModel)
 
-### newsmood.long_short_sharpe(y_true, y_pred, , cost_bps=0.0)
+### newsmood.long_short_sharpe(y_true, y_pred, `*`, cost_bps=0.0)
 
 Sharpe of a sign-based long-short portfolio.
 
@@ -621,10 +635,14 @@ For each session, go long if `y_pred > 0`, short if `y_pred < 0`, scale
 by 1; realized return is `sign(y_pred) * y_true`. Optional per-trade
 transaction cost in basis points is subtracted when the sign flips.
 
+Returns over `h` sessions (a Series named like `ret_5d`) are held for `h`
+sessions: a position replaces the one taken `h` sessions before, and the ratio
+is that of the `h` positions held at a time, whose returns overlap.
+
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.make_doc_id(text, , hash_len=16)
+### newsmood.make_doc_id(text, `*`, hash_len=16)
 
 SHA-1-based, lowercase-normalized content hash.
 
@@ -638,14 +656,14 @@ True
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.make_news_collection(name='news', , backend='memory', embedder=None, ts_field='ts', \*\*backend_kwargs)
+### newsmood.make_news_collection(name='news', `*`, backend='memory', embedder=None, ts_field='ts', \*\*backend_kwargs)
 
 Create (or reopen) a `vd.TimeIndexedCollection` for news.
 
 For memory and chroma backends, idempotently obtains the underlying
 collection — `get` if it exists, else `create`.
 
-### newsmood.make_per_fold_mi_selector(k=20, , random_state=0)
+### newsmood.make_per_fold_mi_selector(k=20, `*`, random_state=0)
 
 Return a closure `(train_df, target) -> [columns]` usable as
 `evaluate_walk_forward(..., feature_selector=...)`.
@@ -675,7 +693,7 @@ paywall placeholders.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.match_tickers(text, , universe)
+### newsmood.match_tickers(text, `*`, universe)
 
 One-shot helper; prefer [`TickerMatcher`](#newsmood.TickerMatcher) for many calls.
 
@@ -696,7 +714,7 @@ Largest peak-to-trough drawdown as a fraction (negative number).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.news_pipeline(df, , cache=None, collection_name='news', backend='memory', model=None, embedder=None, instance_embedder=None, batch_size=512, on_batch=None)
+### newsmood.news_pipeline(df, `*`, cache=None, collection_name='news', backend='memory', model=None, embedder=None, instance_embedder=None, batch_size=512, on_batch=None)
 
 Single-call: embed a DataFrame and load it into a vd collection.
 
@@ -719,7 +737,7 @@ helper is for daemon-style daily inference jobs that need to persist.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/typing.html#typing.MutableMapping)
 
-### newsmood.pack_all_to_staging(, staging_dir='/home/runner/.cache/newsmood/staging', include_raw=True, include_ohlcv=True, verbose=True)
+### newsmood.pack_all_to_staging(`*`, staging_dir='/home/runner/.cache/newsmood/staging', include_raw=True, include_ohlcv=True, verbose=True)
 
 Build every artifact under one staging directory and return paths.
 
@@ -729,7 +747,7 @@ Caller then uploads `staging_dir` to the HF Hub via
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### newsmood.pack_embeddings_to_parquet(source=None, , out_path, dtype='float32', chunk_size=25000, verbose=True)
+### newsmood.pack_embeddings_to_parquet(source=None, `*`, out_path, dtype='float32', chunk_size=25000, verbose=True)
 
 Pack a doc_id → vector mapping into a single parquet file.
 
@@ -744,7 +762,7 @@ Pack a doc_id → vector mapping into a single parquet file.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.pack_news_to_parquet(, out_path, source=None, searches_root=None, since=None, until=None, verbose=True)
+### newsmood.pack_news_to_parquet(`*`, out_path, source=None, searches_root=None, since=None, until=None, verbose=True)
 
 Run the full ingest and write the canonical DataFrame as parquet.
 
@@ -753,21 +771,21 @@ See [`newsmood.ingest.ingest_searches()`](newsmood.ingest.html.md#newsmood.inges
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.pack_ohlcv_to_dir(, ohlcv_root=None, out_dir, verbose=True)
+### newsmood.pack_ohlcv_to_dir(`*`, ohlcv_root=None, out_dir, verbose=True)
 
 Copy existing per-ticker OHLCV parquet files to a staging directory.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.pack_raw_searches_to_tarball(, searches_root=None, out_path, compression='gz', verbose=True)
+### newsmood.pack_raw_searches_to_tarball(`*`, searches_root=None, out_path, compression='gz', verbose=True)
 
 Tar up the raw JSON snapshot tree (for full reproducibility).
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.panel_with_targets(news_df, , seed_vecs=None, target_cols=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
+### newsmood.panel_with_targets(news_df, `*`, seed_vecs=None, target_cols=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
 
 Join per-session features with per-session targets.
 
@@ -795,7 +813,7 @@ Extract `date`, `file_ts`, and `query` from a store key.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-### newsmood.per_ticker_evaluate(panel, , target='ret_1d', feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=1.0)
+### newsmood.per_ticker_evaluate(panel, `*`, target='ret_1d', feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=1.0)
 
 Walk-forward evaluate the model **per ticker**.
 
@@ -806,7 +824,7 @@ sample counts.
 * **Return type:**
   `DataFrame`
 
-### newsmood.per_ticker_panel(news_df, , universe=None, seed_vecs=None, min_articles_per_ticker=50, text_col='text_to_embed')
+### newsmood.per_ticker_panel(news_df, `*`, universe=None, seed_vecs=None, min_articles_per_ticker=50, text_col='text_to_embed')
 
 Build a per-`(ticker, session)` feature panel from raw news.
 
@@ -825,7 +843,7 @@ Build a per-`(ticker, session)` feature panel from raw news.
 * **Returns:**
   DataFrame indexed by `(ticker, session)` with feature columns.
 
-### newsmood.per_ticker_session_features(article_panel, , seed_vecs=None, session_col='session', ticker_col='ticker', vec_col='vector', query_col='query', top_queries=None, include_mean_vector_components=False)
+### newsmood.per_ticker_session_features(article_panel, `*`, seed_vecs=None, session_col='session', ticker_col='ticker', vec_col='vector', query_col='query', top_queries=None, include_mean_vector_components=False)
 
 Session-by-ticker features.
 
@@ -837,7 +855,7 @@ is identical to [`newsmood.features.session_features()`](newsmood.features.html.
 * **Return type:**
   `DataFrame`
 
-### newsmood.populate_collection(df, , collection, vector_col='vector', id_col='doc_id', text_col='text_to_embed', ts_col='ts', metadata_fields=None)
+### newsmood.populate_collection(df, `*`, collection, vector_col='vector', id_col='doc_id', text_col='text_to_embed', ts_col='ts', metadata_fields=None)
 
 Write `df` rows into a `TimeIndexedCollection`. Returns rows written.
 
@@ -866,7 +884,7 @@ Spearman IC. `NaN`-tolerant.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.run_inference(feature_df, , model, mall, ticker=None, feature_key='features:news_embed_v1')
+### newsmood.run_inference(feature_df, `*`, model, mall, ticker=None, feature_key='features:news_embed_v1')
 
 End-to-end: predict on `feature_df` and write to `mall`.
 
@@ -882,7 +900,7 @@ Persist an InferenceModel to disk (pickle).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### newsmood.session_cluster_counts(df, , n_clusters, session_col='session', cluster_col='cluster', column_prefix='clust_')
+### newsmood.session_cluster_counts(df, `*`, n_clusters, session_col='session', cluster_col='cluster', column_prefix='clust_')
 
 Per-session counts of articles in each cluster (zero-padded across all clusters).
 
@@ -892,7 +910,7 @@ Returns a DataFrame indexed by session with `n_clusters` columns:
 * **Return type:**
   `DataFrame`
 
-### newsmood.session_features(news_df, , seed_vecs=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
+### newsmood.session_features(news_df, `*`, seed_vecs=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
 
 Group `news_df` by session, return one row per session.
 
@@ -924,7 +942,7 @@ Fraction of predictions whose sign matches the true sign. Zero-true rows skipped
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.sweep_alpha(panel, , target, alphas=(0.01, 0.1, 1.0, 10.0, 100.0, 1000.0), feature_cols=None, n_splits=5, min_train=30, embargo=5)
+### newsmood.sweep_alpha(panel, `*`, target, alphas=(0.01, 0.1, 1.0, 10.0, 100.0, 1000.0), feature_cols=None, n_splits=5, min_train=30, embargo=5)
 
 Walk-forward Ridge sweep over a grid of `alpha` values.
 
@@ -934,7 +952,7 @@ sign accuracy, and Sharpe across folds.
 * **Return type:**
   `DataFrame`
 
-### newsmood.top_k_by_mutual_information(panel, , target, k=20, feature_cols=None, random_state=0)
+### newsmood.top_k_by_mutual_information(panel, `*`, target, k=20, feature_cols=None, random_state=0)
 
 Keep the `k` features with highest mutual information against the target.
 
@@ -944,7 +962,7 @@ monotonic non-linearities; ties broken by original column order.
 * **Return type:**
   `DataFrame`
 
-### newsmood.train_and_save(panel, , target, feature_cols=None, alpha=1.0, model_path=None, version='v1', metadata=None)
+### newsmood.train_and_save(panel, `*`, target, feature_cols=None, alpha=1.0, model_path=None, version='v1', metadata=None)
 
 Fit on the full panel (no CV; CV is for evaluation) and persist.
 
@@ -969,7 +987,7 @@ Average
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.upload_staging_to_hf(, staging_dir='/home/runner/.cache/newsmood/staging', repo_id='thorwhalen/newsmood-data', commit_message='Update artifacts', private=False, token=None, verbose=True)
+### newsmood.upload_staging_to_hf(`*`, staging_dir='/home/runner/.cache/newsmood/staging', repo_id='thorwhalen/newsmood-data', commit_message='Update artifacts', private=False, token=None, verbose=True)
 
 Push a staging directory to an HF Dataset.
 
@@ -984,7 +1002,7 @@ Returns the dataset URL.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### newsmood.walk_forward_splits(n, , n_splits=5, min_train=30, embargo=1, test_size=None)
+### newsmood.walk_forward_splits(n, `*`, n_splits=5, min_train=30, embargo=1, test_size=None)
 
 Yield `(train_idx, test_idx)` pairs for expanding-window CV.
 
@@ -1020,7 +1038,7 @@ Fraction of strictly-positive P&L periods (zeros excluded).
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.write_predictions_to_mall(predictions, , mall, ticker=None, feature_key='features:news_embed_v1')
+### newsmood.write_predictions_to_mall(predictions, `*`, mall, ticker=None, feature_key='features:news_embed_v1')
 
 Write per-(ticker, session) scores into `mall[feature_key]`.
 

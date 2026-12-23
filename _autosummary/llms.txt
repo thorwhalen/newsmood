@@ -2,7 +2,6 @@
 
 > Tools to do semantic analysis on news
 
-
 ## Pages in this subsection
 
 - [newsmood](newsmood.html.md): newsmood — news-embedding trading signals.

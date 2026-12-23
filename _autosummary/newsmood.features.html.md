@@ -34,7 +34,7 @@ and so cost essentially nothing on re-run.
 | [`session_features`](#newsmood.features.session_features)(news_df, \*[, seed_vecs, ...])   | Group `news_df` by session, return one row per session.                   |
 | [`panel_with_targets`](#newsmood.features.panel_with_targets)(news_df, \*[, seed_vecs, ...]) | Join per-session features with per-session targets.                       |
 
-### newsmood.features.build_seed_embeddings(seeds, , cache, model=None, embedder=None)
+### newsmood.features.build_seed_embeddings(seeds, `*`, cache, model=None, embedder=None)
 
 Embed each seed prompt (via the shared cache) — returns `{name: vector}`.
 
@@ -53,7 +53,7 @@ Shapes: `mean_vecs (n, d)`, `seed_vecs (k, d)` → `(n, k)`.
 * **Return type:**
   `ndarray`
 
-### newsmood.features.panel_with_targets(news_df, , seed_vecs=None, target_cols=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
+### newsmood.features.panel_with_targets(news_df, `*`, seed_vecs=None, target_cols=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
 
 Join per-session features with per-session targets.
 
@@ -64,7 +64,7 @@ group has the same value).
 * **Return type:**
   `DataFrame`
 
-### newsmood.features.session_features(news_df, , seed_vecs=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
+### newsmood.features.session_features(news_df, `*`, seed_vecs=None, session_col='session', vec_col='vector', query_col='query', include_mean_vector_components=False, top_queries=None)
 
 Group `news_df` by session, return one row per session.
 

@@ -52,7 +52,7 @@ datetime.date(2025, 3, 17)
 | [`forward_returns`](#newsmood.targets.forward_returns)(prices, \*[, horizons, price_col]) | Compute forward log returns over the given session-count horizons.                                            |
 | [`attach_targets`](#newsmood.targets.attach_targets)(news_df, \*[, tickers, ...])        | Attach forward-return columns to `news_df` via session alignment.                                             |
 
-### newsmood.targets.align_news_series_to_sessions(news_ts, sessions, , market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.targets.align_news_series_to_sessions(news_ts, sessions, `*`, market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Vectorized variant of [`align_news_to_session()`](#newsmood.targets.align_news_to_session) over a Series.
 
@@ -62,7 +62,7 @@ with `news_ts.index`.
 * **Return type:**
   `Series`
 
-### newsmood.targets.align_news_to_session(news_ts, sessions, , market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.targets.align_news_to_session(news_ts, sessions, `*`, market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Return the anchor-session date for a single news timestamp.
 
@@ -74,7 +74,7 @@ See module docstring for the alignment rule.
 * **Return type:**
   [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`date`](https://docs.python.org/3/library/datetime.html#datetime.date)]
 
-### newsmood.targets.attach_targets(news_df, , tickers=('SPY',), horizons=(1, 5, 20), start=None, end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, ts_col='ts', market_tz='America/New_York', close_time=datetime.time(16, 0))
+### newsmood.targets.attach_targets(news_df, `*`, tickers=('SPY',), horizons=(1, 5, 20), start=None, end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, ts_col='ts', market_tz='America/New_York', close_time=datetime.time(16, 0))
 
 Attach forward-return columns to `news_df` via session alignment.
 
@@ -96,7 +96,7 @@ first ticker — sessions for all tickers should agree within US equities.
   valid anchor session (e.g. `ts` past the available OHLCV history) are
   kept with NaN target columns — callers should drop NaNs before fitting.
 
-### newsmood.targets.forward_returns(prices, , horizons=(1, 5, 20), price_col='Close')
+### newsmood.targets.forward_returns(prices, `*`, horizons=(1, 5, 20), price_col='Close')
 
 Compute forward log returns over the given session-count horizons.
 
@@ -110,13 +110,16 @@ named `ret_<h>d`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.targets.get_ohlcv(ticker, , start='2020-01-01', end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, auto_adjust=True)
+### newsmood.targets.get_ohlcv(ticker, `*`, start='2020-01-01', end=None, cache_root='/home/runner/.config/newsmood/ohlcv', force_refresh=False, auto_adjust=True)
 
 Return a daily OHLCV DataFrame for `ticker`, with a parquet cache.
 
-The cache is keyed by ticker and stores the full available history; on
+The cache is keyed by ticker and stores the history fetched so far; on
 subsequent calls a slice is returned without hitting the network unless
-`force_refresh=True` or the requested `end` extends beyond cached data.
+`force_refresh=True`, the requested `end` extends beyond cached data, or
+the requested `start` precedes what was fetched. In that last case the whole
+history from `start` is fetched again, so that it is adjusted as one. The cached
+sessions have no gap: a later `start` still brings all of them up to `end`.
 
 * **Return type:**
   `DataFrame`

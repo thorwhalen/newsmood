@@ -54,7 +54,7 @@ is stored in its own file, named `<doc_id>`.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.embed.deterministic_dummy_embedder(, dim=16)
+### newsmood.embed.deterministic_dummy_embedder(`*`, dim=16)
 
 Return a deterministic toy embedder for tests / cost-free dry runs.
 
@@ -71,7 +71,7 @@ True
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.embed.embed_dataframe(df, , cache, model=None, batch_size=512, embedder=None, on_batch=None, text_col='text_to_embed', id_col='doc_id', vector_col='vector')
+### newsmood.embed.embed_dataframe(df, `*`, cache, model=None, batch_size=512, embedder=None, on_batch=None, text_col='text_to_embed', id_col='doc_id', vector_col='vector')
 
 Add a `vector` column to `df` by embedding `text_col` via cache.
 
@@ -80,7 +80,7 @@ A defensive copy is made; the input `df` is not mutated.
 * **Return type:**
   `DataFrame`
 
-### newsmood.embed.embed_doc_ids(pairs, , cache, model=None, batch_size=512, embedder=None, on_batch=None)
+### newsmood.embed.embed_doc_ids(pairs, `*`, cache, model=None, batch_size=512, embedder=None, on_batch=None)
 
 Embed `(doc_id, text)` pairs, hitting the cache by `doc_id`.
 
@@ -108,14 +108,14 @@ cache.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-### newsmood.embed.make_news_collection(name='news', , backend='memory', embedder=None, ts_field='ts', \*\*backend_kwargs)
+### newsmood.embed.make_news_collection(name='news', `*`, backend='memory', embedder=None, ts_field='ts', \*\*backend_kwargs)
 
 Create (or reopen) a `vd.TimeIndexedCollection` for news.
 
 For memory and chroma backends, idempotently obtains the underlying
 collection — `get` if it exists, else `create`.
 
-### newsmood.embed.news_pipeline(df, , cache=None, collection_name='news', backend='memory', model=None, embedder=None, instance_embedder=None, batch_size=512, on_batch=None)
+### newsmood.embed.news_pipeline(df, `*`, cache=None, collection_name='news', backend='memory', model=None, embedder=None, instance_embedder=None, batch_size=512, on_batch=None)
 
 Single-call: embed a DataFrame and load it into a vd collection.
 
@@ -124,7 +124,7 @@ Returns the populated `vd.TimeIndexedCollection`. Uses
 function unless `instance_embedder` is given — keep that in mind when
 calling `search()`/`search_window` later.
 
-### newsmood.embed.populate_collection(df, , collection, vector_col='vector', id_col='doc_id', text_col='text_to_embed', ts_col='ts', metadata_fields=None)
+### newsmood.embed.populate_collection(df, `*`, collection, vector_col='vector', id_col='doc_id', text_col='text_to_embed', ts_col='ts', metadata_fields=None)
 
 Write `df` rows into a `TimeIndexedCollection`. Returns rows written.
 

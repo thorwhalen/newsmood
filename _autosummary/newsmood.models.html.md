@@ -46,7 +46,7 @@ Aggregate metrics across folds (mean).
 * **Return type:**
   `Series`
 
-### newsmood.models.evaluate_walk_forward(panel, , target, feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=0.0, feature_selector=None)
+### newsmood.models.evaluate_walk_forward(panel, `*`, target, feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=0.0, feature_selector=None)
 
 Walk-forward Ridge baseline over a session-level panel.
 
@@ -57,11 +57,12 @@ feature values are dropped before training.
   **feature_selector** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Callable`](https://docs.python.org/3/library/typing.html#typing.Callable)[[`DataFrame`, [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]]) – Optional callable `(train_df, target_name) -> list[selected_features]`.
   Called *inside each fold* on the **train slice only** — this avoids the
   look-ahead leakage that occurs when feature selection is run globally
-  before splitting. The selector chooses among `feature_cols`.
+  before splitting. The selector chooses among `feature_cols`: the train
+  slice it gets has those columns and the target, no other.
 * **Return type:**
   [`WalkForwardResult`](#newsmood.models.WalkForwardResult)
 
-### newsmood.models.fit_predict_ridge(X_train, y_train, X_test, , alpha=1.0)
+### newsmood.models.fit_predict_ridge(X_train, y_train, X_test, `*`, alpha=1.0)
 
 Standard-scale + Ridge fit, return test predictions.
 
@@ -80,13 +81,17 @@ Pearson IC. `NaN`-tolerant; returns `nan` if insufficient data.
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.models.long_short_sharpe(y_true, y_pred, , cost_bps=0.0)
+### newsmood.models.long_short_sharpe(y_true, y_pred, `*`, cost_bps=0.0)
 
 Sharpe of a sign-based long-short portfolio.
 
 For each session, go long if `y_pred > 0`, short if `y_pred < 0`, scale
 by 1; realized return is `sign(y_pred) * y_true`. Optional per-trade
 transaction cost in basis points is subtracted when the sign flips.
+
+Returns over `h` sessions (a Series named like `ret_5d`) are held for `h`
+sessions: a position replaces the one taken `h` sessions before, and the ratio
+is that of the `h` positions held at a time, whose returns overlap.
 
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
@@ -115,7 +120,7 @@ Fraction of predictions whose sign matches the true sign. Zero-true rows skipped
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### newsmood.models.walk_forward_splits(n, , n_splits=5, min_train=30, embargo=1, test_size=None)
+### newsmood.models.walk_forward_splits(n, `*`, n_splits=5, min_train=30, embargo=1, test_size=None)
 
 Yield `(train_idx, test_idx)` pairs for expanding-window CV.
 

@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,10 +36,10 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=2321d723" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -722,6 +722,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">newsmood.targets</span><span class="w"> </span><span class="kn">import</span> <span class="n">_horizon_of</span><span class="p">,</span> <span class="n">_overlap_factor</span>
+
 
 <span class="c1"># -- Splits ------------------------------------------------------------------</span>
 
@@ -853,7 +855,12 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    For each session, go long if ``y_pred &gt; 0``, short if ``y_pred &lt; 0``, scale</span>
 <span class="sd">    by 1; realized return is ``sign(y_pred) * y_true``. Optional per-trade</span>
 <span class="sd">    transaction cost in basis points is subtracted when the sign flips.</span>
+
+<span class="sd">    Returns over ``h`` sessions (a Series named like ``ret_5d``) are held for ``h``</span>
+<span class="sd">    sessions: a position replaces the one taken ``h`` sessions before, and the ratio</span>
+<span class="sd">    is that of the ``h`` positions held at a time, whose returns overlap.</span>
 <span class="sd">    """</span>
+    <span class="n">horizon</span> <span class="o">=</span> <span class="n">_horizon_of</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
     <span class="n">a</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">b</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
     <span class="n">mask</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span> <span class="o">&amp;</span> <span class="n">b</span><span class="o">.</span><span class="n">notna</span><span class="p">()</span>
@@ -864,14 +871,14 @@ window.runMermaid = runMermaid;</script>
     <span class="n">sig</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sign</span><span class="p">(</span><span class="n">b</span><span class="p">)</span>
     <span class="n">pnl</span> <span class="o">=</span> <span class="n">sig</span> <span class="o">*</span> <span class="n">a</span>
     <span class="k">if</span> <span class="n">cost_bps</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">flips</span> <span class="o">=</span> <span class="p">(</span><span class="n">sig</span> <span class="o">!=</span> <span class="n">sig</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
-        <span class="n">flips</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>  <span class="c1"># entering the first position costs too</span>
+        <span class="c1"># entering the first position costs too</span>
+        <span class="n">flips</span> <span class="o">=</span> <span class="p">(</span><span class="n">sig</span> <span class="o">!=</span> <span class="n">sig</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">horizon</span><span class="p">))</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
         <span class="n">pnl</span> <span class="o">=</span> <span class="n">pnl</span> <span class="o">-</span> <span class="n">flips</span> <span class="o">*</span> <span class="p">(</span><span class="n">cost_bps</span> <span class="o">/</span> <span class="mf">1e4</span><span class="p">)</span>
     <span class="n">std</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">std</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">np</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">std</span><span class="p">):</span>
         <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
     <span class="c1"># Annualize assuming 252 trading sessions</span>
-    <span class="k">return</span> <span class="nb">float</span><span class="p">((</span><span class="n">pnl</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">std</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span></div>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">((</span><span class="n">pnl</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">std</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="mi">252</span><span class="p">))</span> <span class="o">*</span> <span class="n">_overlap_factor</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">horizon</span><span class="p">)</span></div>
 
 
 
@@ -952,7 +959,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        Optional callable ``(train_df, target_name) -&gt; list[selected_features]``.</span>
 <span class="sd">        Called *inside each fold* on the **train slice only** — this avoids the</span>
 <span class="sd">        look-ahead leakage that occurs when feature selection is run globally</span>
-<span class="sd">        before splitting. The selector chooses among ``feature_cols``.</span>
+<span class="sd">        before splitting. The selector chooses among ``feature_cols``: the train</span>
+<span class="sd">        slice it gets has those columns and the target, no other.</span>
 <span class="sd">    """</span>
     <span class="k">if</span> <span class="n">panel</span><span class="o">.</span><span class="n">empty</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">WalkForwardResult</span><span class="p">(</span><span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span> <span class="n">per_fold</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(),</span> <span class="n">predictions</span><span class="o">=</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">())</span>
@@ -985,7 +993,8 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">feature_selector</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">cols_this_fold</span> <span class="o">=</span> <span class="n">feature_cols</span>
         <span class="k">else</span><span class="p">:</span>
-            <span class="n">train_df</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tr</span><span class="p">]</span>
+            <span class="n">seen</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">feature_cols</span><span class="p">)</span> <span class="k">if</span> <span class="n">c</span> <span class="o">!=</span> <span class="n">target</span><span class="p">]</span>
+            <span class="n">train_df</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="n">tr</span><span class="p">][</span><span class="n">seen</span> <span class="o">+</span> <span class="p">[</span><span class="n">target</span><span class="p">]]</span>
             <span class="n">cols_this_fold</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">feature_selector</span><span class="p">(</span><span class="n">train_df</span><span class="p">,</span> <span class="n">target</span><span class="p">))</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">cols_this_fold</span><span class="p">:</span>
                 <span class="n">cols_this_fold</span> <span class="o">=</span> <span class="n">feature_cols</span>  <span class="c1"># fall back</span>
@@ -1002,7 +1011,9 @@ window.runMermaid = runMermaid;</script>
                 <span class="s2">"ic"</span><span class="p">:</span> <span class="n">information_coefficient</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">),</span>
                 <span class="s2">"rank_ic"</span><span class="p">:</span> <span class="n">rank_information_coefficient</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">),</span>
                 <span class="s2">"sign_acc"</span><span class="p">:</span> <span class="n">sign_accuracy</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">),</span>
-                <span class="s2">"sharpe"</span><span class="p">:</span> <span class="n">long_short_sharpe</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="n">cost_bps</span><span class="p">),</span>
+                <span class="s2">"sharpe"</span><span class="p">:</span> <span class="n">long_short_sharpe</span><span class="p">(</span>
+                    <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">y_test</span><span class="p">,</span> <span class="n">name</span><span class="o">=</span><span class="n">target</span><span class="p">),</span> <span class="n">y_pred</span><span class="p">,</span> <span class="n">cost_bps</span><span class="o">=</span><span class="n">cost_bps</span>
+                <span class="p">),</span>
             <span class="p">}</span>
         <span class="p">)</span>
         <span class="n">pred_records</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -1020,6 +1031,8 @@ window.runMermaid = runMermaid;</script>
     <span class="n">predictions</span> <span class="o">=</span> <span class="p">(</span>
         <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span><span class="n">pred_records</span><span class="p">)</span> <span class="k">if</span> <span class="n">pred_records</span> <span class="k">else</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">columns</span><span class="o">=</span><span class="p">[</span><span class="s2">"y_true"</span><span class="p">,</span> <span class="s2">"y_pred"</span><span class="p">,</span> <span class="s2">"fold"</span><span class="p">])</span>
     <span class="p">)</span>
+    <span class="c1"># for the backtest, since the column is called y_true whatever the target</span>
+    <span class="n">predictions</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"horizon"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_horizon_of</span><span class="p">(</span><span class="n">work</span><span class="p">[</span><span class="n">target</span><span class="p">])</span>
     <span class="k">return</span> <span class="n">WalkForwardResult</span><span class="p">(</span>
         <span class="n">target</span><span class="o">=</span><span class="n">target</span><span class="p">,</span>
         <span class="n">per_fold</span><span class="o">=</span><span class="n">per_fold</span><span class="p">,</span>
@@ -1068,8 +1081,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1081,7 +1094,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

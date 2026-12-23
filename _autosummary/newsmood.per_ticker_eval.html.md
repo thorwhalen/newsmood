@@ -23,7 +23,7 @@ the building-blocks yourself.
 | [`attach_targets_per_ticker`](#newsmood.per_ticker_eval.attach_targets_per_ticker)(feature_panel, \*)     | Attach per-ticker forward returns to a `(ticker, session)`-indexed panel. |
 | [`per_ticker_evaluate`](#newsmood.per_ticker_eval.per_ticker_evaluate)(panel, \*[, target, ...])    | Walk-forward evaluate the model **per ticker**.                           |
 
-### newsmood.per_ticker_eval.attach_targets_per_ticker(feature_panel, , horizons=(1, 5), cache_root=None, ts_col='session')
+### newsmood.per_ticker_eval.attach_targets_per_ticker(feature_panel, `*`, horizons=(1, 5), cache_root=None, ts_col='session')
 
 Attach per-ticker forward returns to a `(ticker, session)`-indexed panel.
 
@@ -34,7 +34,7 @@ then joins them onto the panel as columns `ret_<h>d`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.per_ticker_eval.per_ticker_evaluate(panel, , target='ret_1d', feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=1.0)
+### newsmood.per_ticker_eval.per_ticker_evaluate(panel, `*`, target='ret_1d', feature_cols=None, n_splits=5, min_train=30, embargo=1, alpha=1.0, cost_bps=1.0)
 
 Walk-forward evaluate the model **per ticker**.
 
@@ -45,7 +45,7 @@ sample counts.
 * **Return type:**
   `DataFrame`
 
-### newsmood.per_ticker_eval.per_ticker_panel(news_df, , universe=None, seed_vecs=None, min_articles_per_ticker=50, text_col='text_to_embed')
+### newsmood.per_ticker_eval.per_ticker_panel(news_df, `*`, universe=None, seed_vecs=None, min_articles_per_ticker=50, text_col='text_to_embed')
 
 Build a per-`(ticker, session)` feature panel from raw news.
 

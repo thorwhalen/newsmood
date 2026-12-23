@@ -40,7 +40,7 @@ True
 | [`top_k_by_mutual_information`](#newsmood.select.top_k_by_mutual_information)(panel, \*, target)  | Keep the `k` features with highest mutual information against the target.                                        |
 | [`sweep_alpha`](#newsmood.select.sweep_alpha)(panel, \*, target[, alphas, ...])   | Walk-forward Ridge sweep over a grid of `alpha` values.                                                          |
 
-### newsmood.select.drop_high_correlation(panel, , target, threshold=0.95, feature_cols=None)
+### newsmood.select.drop_high_correlation(panel, `*`, target, threshold=0.95, feature_cols=None)
 
 Drop one of each pair of features with `|corr| > threshold`.
 
@@ -51,7 +51,7 @@ each redundant pair.
 * **Return type:**
   `DataFrame`
 
-### newsmood.select.drop_low_variance(panel, , target=None, min_std=1e-06, feature_cols=None)
+### newsmood.select.drop_low_variance(panel, `*`, target=None, min_std=1e-06, feature_cols=None)
 
 Drop features whose stdev is below `min_std`.
 
@@ -61,7 +61,7 @@ other than `target` is treated as a feature.
 * **Return type:**
   `DataFrame`
 
-### newsmood.select.make_per_fold_mi_selector(k=20, , random_state=0)
+### newsmood.select.make_per_fold_mi_selector(k=20, `*`, random_state=0)
 
 Return a closure `(train_df, target) -> [columns]` usable as
 `evaluate_walk_forward(..., feature_selector=...)`.
@@ -70,7 +70,7 @@ Per-fold MI selection — runs only on the **train slice**, so OOS folds
 can’t leak through feature choice. This is the leakage-free counterpart
 to [`top_k_by_mutual_information()`](#newsmood.select.top_k_by_mutual_information) (which is global).
 
-### newsmood.select.sweep_alpha(panel, , target, alphas=(0.01, 0.1, 1.0, 10.0, 100.0, 1000.0), feature_cols=None, n_splits=5, min_train=30, embargo=5)
+### newsmood.select.sweep_alpha(panel, `*`, target, alphas=(0.01, 0.1, 1.0, 10.0, 100.0, 1000.0), feature_cols=None, n_splits=5, min_train=30, embargo=5)
 
 Walk-forward Ridge sweep over a grid of `alpha` values.
 
@@ -80,7 +80,7 @@ sign accuracy, and Sharpe across folds.
 * **Return type:**
   `DataFrame`
 
-### newsmood.select.top_k_by_mutual_information(panel, , target, k=20, feature_cols=None, random_state=0)
+### newsmood.select.top_k_by_mutual_information(panel, `*`, target, k=20, feature_cols=None, random_state=0)
 
 Keep the `k` features with highest mutual information against the target.
 

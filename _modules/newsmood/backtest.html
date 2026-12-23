@@ -27,8 +27,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -36,10 +36,10 @@
     <link rel="stylesheet" type="text/css" href="../../_static/epythet.css?v=2321d723" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
     <script src="../../_static/documentation_options.js?v=d45e8c67"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
@@ -716,6 +716,13 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">- Transaction cost: ``cost_bps`` of NAV is charged on the change in position</span>
 <span class="sd">  ``|position_t - position_{t-1}|``.</span>
 
+<span class="sd">A return over ``h`` sessions, such as ``ret_5d``, is earned by holding for ``h``</span>
+<span class="sd">sessions, so the returns of ``h`` successive sessions overlap. NAV is then split into</span>
+<span class="sd">``h`` equal parts that take turns: each trades every ``h`` sessions, compounds its own</span>
+<span class="sd">returns, and pays costs against its own last position. Equity is the mean of the parts,</span>
+<span class="sd">and the ratios and the volatility are those of all parts together: they allow for the</span>
+<span class="sd">overlap, by the autocovariances of the P&amp;L over ``h - 1`` sessions.</span>
+
 <span class="sd">The numbers below are *strategy* metrics, not portfolio metrics — no leverage</span>
 <span class="sd">budget, no slippage model. They're the canonical first-pass scoring of a</span>
 <span class="sd">single signal.</span>
@@ -729,6 +736,8 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">newsmood.targets</span><span class="w"> </span><span class="kn">import</span> <span class="n">_horizon_of</span><span class="p">,</span> <span class="n">_overlap_factor</span>
 
 
 <span class="n">TRADING_DAYS_PER_YEAR</span> <span class="o">=</span> <span class="mi">252</span>
@@ -874,6 +883,26 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_mean_change</span><span class="p">(</span><span class="n">positions</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">horizon</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">""":func:`turnover` per session when each position is held for ``horizon`` of them."""</span>
+    <span class="k">if</span> <span class="n">horizon</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">turnover</span><span class="p">(</span><span class="n">positions</span><span class="p">)</span>
+    <span class="n">deltas</span> <span class="o">=</span> <span class="n">positions</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">horizon</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">()</span>
+    <span class="k">return</span> <span class="nb">float</span><span class="p">(</span><span class="n">deltas</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">/</span> <span class="n">horizon</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">deltas</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="mf">0.0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_staggered_equity</span><span class="p">(</span><span class="n">pnl</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">horizon</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Equity of ``horizon`` equal parts, the i-th earning every ``horizon``-th P&amp;L from i.</span>
+
+<span class="sd">    &gt;&gt;&gt; _staggered_equity(pd.Series([0.1, 0.2, 0.1]), 2).round(3).tolist()</span>
+<span class="sd">    [1.05, 1.15, 1.205]</span>
+<span class="sd">    """</span>
+    <span class="n">growth</span> <span class="o">=</span> <span class="mf">1.0</span> <span class="o">+</span> <span class="n">pnl</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+    <span class="n">turn</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">growth</span><span class="p">))</span> <span class="o">%</span> <span class="n">horizon</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">where</span><span class="p">(</span><span class="n">turn</span> <span class="o">==</span> <span class="n">i</span><span class="p">,</span> <span class="n">growth</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">horizon</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">parts</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span> <span class="n">index</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">index</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="hit_rate_sign">
 <a class="viewcode-back" href="../../_autosummary/newsmood.html#newsmood.hit_rate_sign">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">hit_rate_sign</span><span class="p">(</span><span class="n">y_true</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
@@ -897,7 +926,8 @@ window.runMermaid = runMermaid;</script>
 <span class="nd">@dataclass</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">BacktestResult</span><span class="p">:</span>
     <span class="n">equity</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>  <span class="c1"># cumulative equity (starts at 1.0)</span>
-    <span class="n">pnl</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>  <span class="c1"># per-period P&amp;L after costs</span>
+    <span class="n">pnl</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>  <span class="c1"># P&amp;L after costs of each position, over the horizon it is held</span>
+    <span class="c1"># (pnl and cost are fractions of the part of NAV that the position has)</span>
     <span class="n">positions</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>  <span class="c1"># per-period position (signed weight)</span>
     <span class="n">cost</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">Series</span>  <span class="c1"># per-period transaction cost</span>
     <span class="n">stats</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>
@@ -937,7 +967,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ----------</span>
 <span class="sd">    y_true, y_pred</span>
 <span class="sd">        Aligned Series of realized forward returns and model predictions</span>
-<span class="sd">        (same index ordering).</span>
+<span class="sd">        (same index ordering). The horizon of the returns is read from the</span>
+<span class="sd">        name of ``y_true`` (``ret_5d``, ``SPY_ret_5d``) or from its</span>
+<span class="sd">        ``attrs["horizon"]``, and is one session when neither tells. There must</span>
+<span class="sd">        be a return for each session: rename returns sampled every ``h`` sessions.</span>
 <span class="sd">    sizing</span>
 <span class="sd">        Name of a sizing function in :data:`SIZING_FUNCS` (``"sign"``,</span>
 <span class="sd">        ``"tanh"``, ``"decile"``) or a custom callable</span>
@@ -950,37 +983,40 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        of NAV. ``1.0`` = 1bp = 0.01%. Default 1 bp is realistic for SPY-</span>
 <span class="sd">        like ETFs at retail brokers.</span>
 <span class="sd">    periods_per_year</span>
-<span class="sd">        For annualization.</span>
+<span class="sd">        Sessions in a year, for annualization.</span>
 <span class="sd">    """</span>
+    <span class="n">horizon</span> <span class="o">=</span> <span class="n">_horizon_of</span><span class="p">(</span><span class="n">y_true</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sizing</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
         <span class="n">size_fn</span> <span class="o">=</span> <span class="n">SIZING_FUNCS</span><span class="p">[</span><span class="n">sizing</span><span class="p">]</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">size_fn</span> <span class="o">=</span> <span class="n">sizing</span>
     <span class="n">positions</span> <span class="o">=</span> <span class="n">size_fn</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="o">**</span><span class="p">(</span><span class="n">sizing_kwargs</span> <span class="ow">or</span> <span class="p">{}))</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">y_pred</span><span class="o">.</span><span class="n">index</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
 
-    <span class="c1"># Δposition: first-period takes on its position from 0.</span>
-    <span class="n">delta</span> <span class="o">=</span> <span class="n">positions</span><span class="o">.</span><span class="n">diff</span><span class="p">()</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">positions</span><span class="o">.</span><span class="n">empty</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">)</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
+    <span class="c1"># Δposition: the first period (of each part) takes on its position from 0.</span>
+    <span class="n">delta</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span> <span class="o">-</span> <span class="n">positions</span><span class="o">.</span><span class="n">shift</span><span class="p">(</span><span class="n">horizon</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="mf">0.0</span><span class="p">))</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span>
     <span class="n">cost</span> <span class="o">=</span> <span class="n">delta</span> <span class="o">*</span> <span class="p">(</span><span class="n">cost_bps</span> <span class="o">/</span> <span class="mf">1e4</span><span class="p">)</span>
     <span class="n">gross_pnl</span> <span class="o">=</span> <span class="p">(</span><span class="n">positions</span> <span class="o">*</span> <span class="n">y_true</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mf">0.0</span><span class="p">)</span>
     <span class="n">pnl</span> <span class="o">=</span> <span class="n">gross_pnl</span> <span class="o">-</span> <span class="n">cost</span>
 
-    <span class="n">equity</span> <span class="o">=</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">+</span> <span class="n">pnl</span><span class="p">)</span><span class="o">.</span><span class="n">cumprod</span><span class="p">()</span>
+    <span class="n">equity</span> <span class="o">=</span> <span class="n">_staggered_equity</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">horizon</span><span class="p">)</span>
 
     <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">pnl</span><span class="p">)</span>
-    <span class="n">ann_return</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">pnl</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="o">**</span> <span class="n">periods_per_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
-    <span class="n">ann_vol</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">pnl</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">periods_per_year</span><span class="p">))</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">overlap</span> <span class="o">=</span> <span class="n">_overlap_factor</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">horizon</span><span class="p">)</span>
+    <span class="n">mean</span><span class="p">,</span> <span class="n">std</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">/</span> <span class="n">horizon</span><span class="p">,</span> <span class="n">pnl</span><span class="o">.</span><span class="n">std</span><span class="p">(</span><span class="n">ddof</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span> <span class="o">/</span> <span class="n">overlap</span> <span class="o">/</span> <span class="n">horizon</span>
+    <span class="n">ann_return</span> <span class="o">=</span> <span class="nb">float</span><span class="p">((</span><span class="mi">1</span> <span class="o">+</span> <span class="n">mean</span><span class="p">)</span> <span class="o">**</span> <span class="n">periods_per_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
+    <span class="n">ann_vol</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">std</span> <span class="o">*</span> <span class="n">math</span><span class="o">.</span><span class="n">sqrt</span><span class="p">(</span><span class="n">periods_per_year</span><span class="p">))</span> <span class="k">if</span> <span class="n">n</span> <span class="o">&gt;=</span> <span class="mi">2</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">)</span>
     <span class="n">stats</span> <span class="o">=</span> <span class="p">{</span>
         <span class="s2">"n_periods"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span>
         <span class="s2">"ann_return"</span><span class="p">:</span> <span class="n">ann_return</span><span class="p">,</span>
         <span class="s2">"ann_vol"</span><span class="p">:</span> <span class="n">ann_vol</span><span class="p">,</span>
-        <span class="s2">"sharpe"</span><span class="p">:</span> <span class="n">annualized_sharpe</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">periods_per_year</span><span class="o">=</span><span class="n">periods_per_year</span><span class="p">),</span>
-        <span class="s2">"sortino"</span><span class="p">:</span> <span class="n">annualized_sortino</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">periods_per_year</span><span class="o">=</span><span class="n">periods_per_year</span><span class="p">),</span>
+        <span class="s2">"sharpe"</span><span class="p">:</span> <span class="n">annualized_sharpe</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">periods_per_year</span><span class="o">=</span><span class="n">periods_per_year</span><span class="p">)</span> <span class="o">*</span> <span class="n">overlap</span><span class="p">,</span>
+        <span class="s2">"sortino"</span><span class="p">:</span> <span class="n">annualized_sortino</span><span class="p">(</span><span class="n">pnl</span><span class="p">,</span> <span class="n">periods_per_year</span><span class="o">=</span><span class="n">periods_per_year</span><span class="p">)</span> <span class="o">*</span> <span class="n">overlap</span><span class="p">,</span>
         <span class="s2">"max_drawdown"</span><span class="p">:</span> <span class="n">max_drawdown</span><span class="p">(</span><span class="n">equity</span><span class="p">),</span>
         <span class="s2">"win_rate"</span><span class="p">:</span> <span class="n">win_rate</span><span class="p">(</span><span class="n">pnl</span><span class="p">),</span>
         <span class="s2">"hit_rate"</span><span class="p">:</span> <span class="n">hit_rate_sign</span><span class="p">(</span><span class="n">y_true</span><span class="p">,</span> <span class="n">y_pred</span><span class="p">),</span>
-        <span class="s2">"turnover"</span><span class="p">:</span> <span class="n">turnover</span><span class="p">(</span><span class="n">positions</span><span class="p">),</span>
+        <span class="s2">"turnover"</span><span class="p">:</span> <span class="n">_mean_change</span><span class="p">(</span><span class="n">positions</span><span class="p">,</span> <span class="n">horizon</span><span class="p">),</span>
         <span class="s2">"avg_pos_abs"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">positions</span><span class="o">.</span><span class="n">abs</span><span class="p">()</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="nb">float</span><span class="p">(</span><span class="s2">"nan"</span><span class="p">),</span>
-        <span class="s2">"total_cost"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
+        <span class="s2">"total_cost"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">cost</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span> <span class="o">/</span> <span class="n">horizon</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="mf">0.0</span><span class="p">,</span>
         <span class="s2">"final_equity"</span><span class="p">:</span> <span class="nb">float</span><span class="p">(</span><span class="n">equity</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="k">if</span> <span class="n">n</span> <span class="k">else</span> <span class="mf">1.0</span><span class="p">,</span>
     <span class="p">}</span>
     <span class="k">return</span> <span class="n">BacktestResult</span><span class="p">(</span><span class="n">equity</span><span class="o">=</span><span class="n">equity</span><span class="p">,</span> <span class="n">pnl</span><span class="o">=</span><span class="n">pnl</span><span class="p">,</span> <span class="n">positions</span><span class="o">=</span><span class="n">positions</span><span class="p">,</span> <span class="n">cost</span><span class="o">=</span><span class="n">cost</span><span class="p">,</span> <span class="n">stats</span><span class="o">=</span><span class="n">stats</span><span class="p">)</span></div>
@@ -1006,6 +1042,10 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    ``y_true``/``y_pred``. Concatenates all folds; cost is recomputed on the</span>
 <span class="sd">    full series (so fold boundaries pay turnover only if positions actually</span>
 <span class="sd">    flip there).</span>
+
+<span class="sd">    The horizon of the returns travels in ``attrs["horizon"]`` of the predictions.</span>
+<span class="sd">    A merge, a join or a CSV file loses it, and the returns then count as one-session</span>
+<span class="sd">    ones: rename the column to ``ret_&lt;h&gt;d`` (and pass ``y_true_col``) in that case.</span>
 <span class="sd">    """</span>
     <span class="n">df</span> <span class="o">=</span> <span class="n">walk_forward_predictions</span><span class="o">.</span><span class="n">sort_index</span><span class="p">()</span>
     <span class="k">return</span> <span class="n">backtest</span><span class="p">(</span>
@@ -1064,8 +1104,8 @@ window.runMermaid = runMermaid;</script>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -1077,7 +1117,7 @@ window.runMermaid = runMermaid;</script>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

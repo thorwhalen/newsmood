@@ -35,7 +35,7 @@ of the training set).
 | [`attach_cluster_id`](#newsmood.clusters.attach_cluster_id)(df, model, \*[, vec_col, ...])  | Return a copy of `df` with cluster IDs in `out_col`.                              |
 | [`session_cluster_counts`](#newsmood.clusters.session_cluster_counts)(df, \*, n_clusters[, ...]) | Per-session counts of articles in each cluster (zero-padded across all clusters). |
 
-### newsmood.clusters.attach_cluster_id(df, model, , vec_col='vector', out_col='cluster')
+### newsmood.clusters.attach_cluster_id(df, model, `*`, vec_col='vector', out_col='cluster')
 
 Return a copy of `df` with cluster IDs in `out_col`.
 
@@ -44,7 +44,7 @@ Rows whose vector is missing get `-1`.
 * **Return type:**
   `DataFrame`
 
-### newsmood.clusters.fit_news_clusters(df, , n_clusters=64, vec_col='vector', sample_size=None, random_state=None, normalize=True, \*\*kmeans_kwargs)
+### newsmood.clusters.fit_news_clusters(df, `*`, n_clusters=64, vec_col='vector', sample_size=None, random_state=None, normalize=True, \*\*kmeans_kwargs)
 
 Fit a K-Means codebook on `df[vec_col]`.
 
@@ -62,7 +62,7 @@ Fit a K-Means codebook on `df[vec_col]`.
 * **Returns:**
   Fitted model (callable on new vectors).
 
-### newsmood.clusters.session_cluster_counts(df, , n_clusters, session_col='session', cluster_col='cluster', column_prefix='clust_')
+### newsmood.clusters.session_cluster_counts(df, `*`, n_clusters, session_col='session', cluster_col='cluster', column_prefix='clust_')
 
 Per-session counts of articles in each cluster (zero-padded across all clusters).
 

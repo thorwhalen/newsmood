@@ -107,7 +107,7 @@ Apply model to feature_df; return Series indexed like feature_df.
 * **Return type:**
   `Series`
 
-### newsmood.infer.run_inference(feature_df, , model, mall, ticker=None, feature_key='features:news_embed_v1')
+### newsmood.infer.run_inference(feature_df, `*`, model, mall, ticker=None, feature_key='features:news_embed_v1')
 
 End-to-end: predict on `feature_df` and write to `mall`.
 
@@ -123,7 +123,7 @@ Persist an InferenceModel to disk (pickle).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### newsmood.infer.train_and_save(panel, , target, feature_cols=None, alpha=1.0, model_path=None, version='v1', metadata=None)
+### newsmood.infer.train_and_save(panel, `*`, target, feature_cols=None, alpha=1.0, model_path=None, version='v1', metadata=None)
 
 Fit on the full panel (no CV; CV is for evaluation) and persist.
 
@@ -135,7 +135,7 @@ panel to produce the operational artifact.
 * **Return type:**
   [`InferenceModel`](#newsmood.infer.InferenceModel)
 
-### newsmood.infer.write_predictions_to_mall(predictions, , mall, ticker=None, feature_key='features:news_embed_v1')
+### newsmood.infer.write_predictions_to_mall(predictions, `*`, mall, ticker=None, feature_key='features:news_embed_v1')
 
 Write per-(ticker, session) scores into `mall[feature_key]`.
 

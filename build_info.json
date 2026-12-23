@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "built_at": "2026-11-22T18:50:12Z",
+  "built_at": "2026-12-23T19:45:09Z",
   "package": {
     "name": "newsmood",
     "version": "0.0.1",
@@ -9,28 +9,28 @@
   },
   "git": {
     "available": true,
-    "commit": "f5a9d2bec8ef99f26c8b97cc15e04f79e3927477",
-    "short_commit": "f5a9d2b",
+    "commit": "4c15b69d2929297680a7cd631be2c73f76971c3e",
+    "short_commit": "4c15b69",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/newsmood",
-    "commit_url": "https://github.com/thorwhalen/newsmood/commit/f5a9d2bec8ef99f26c8b97cc15e04f79e3927477",
+    "commit_url": "https://github.com/thorwhalen/newsmood/commit/4c15b69d2929297680a7cd631be2c73f76971c3e",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/newsmood",
-    "sha": "f5a9d2bec8ef99f26c8b97cc15e04f79e3927477",
+    "sha": "4c15b69d2929297680a7cd631be2c73f76971c3e",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "45056963120",
-    "run_url": "https://github.com/thorwhalen/newsmood/actions/runs/45056963120",
+    "run_id": "51421589141",
+    "run_url": "https://github.com/thorwhalen/newsmood/actions/runs/51421589141",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.23",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -64,7 +64,7 @@
     "relation": "unknown",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/newsmood && cd newsmood\ngit checkout f5a9d2bec8ef99f26c8b97cc15e04f79e3927477\npip install \"epythet==0.2.23\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/newsmood && cd newsmood\ngit checkout 4c15b69d2929297680a7cd631be2c73f76971c3e\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,
