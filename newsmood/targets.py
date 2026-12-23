@@ -148,11 +148,15 @@ def _naive(when: Union[str, date, datetime]) -> pd.Timestamp:
 
 
 def _lacks_history(cached: pd.DataFrame, start: Optional[pd.Timestamp]) -> bool:
-    """Whether sessions between ``start`` and the first cached one may be missing."""
-    if start is None or start >= cached.index.min():
-        return False
+    """Whether sessions from ``start`` on may be missing before the last cached one.
+
+    Always so for a file that does not say what it was fetched for: earlier versions
+    could leave a gap in it.
+    """
     fetched_from = cached.attrs.get(_FETCHED_FROM)
-    return fetched_from is None or start < pd.Timestamp(fetched_from)
+    if fetched_from is None:
+        return True
+    return start is not None and start < pd.Timestamp(fetched_from)
 
 
 def get_ohlcv(
@@ -170,7 +174,8 @@ def get_ohlcv(
     subsequent calls a slice is returned without hitting the network unless
     ``force_refresh=True``, the requested ``end`` extends beyond cached data, or
     the requested ``start`` precedes what was fetched. In that last case the whole
-    history from ``start`` is fetched again, so that it is adjusted as one.
+    history from ``start`` is fetched again, so that it is adjusted as one. The cached
+    sessions have no gap: a later ``start`` still brings all of them up to ``end``.
 
     Returns
     -------
@@ -206,9 +211,10 @@ def get_ohlcv(
         fetch_end = end_ts if end is not None else None
         if lacks_history:
             fetch_end = None
+            fetch_start = min(fetch_start, cached.index.min())
         elif cached is not None:
             # Refetch only the tail
-            fetch_start = max(fetch_start, cached.index.max() - pd.Timedelta(days=7))
+            fetch_start = cached.index.max() - pd.Timedelta(days=7)
         new = yf.download(
             ticker,
             start=fetch_start.strftime("%Y-%m-%d"),
@@ -277,17 +283,42 @@ def forward_returns(
 def _horizon_of(returns) -> int:
     """How many sessions each of these forward returns spans.
 
-    Told by ``attrs["horizon"]``, else by a name such as :func:`forward_returns` gives;
+    Told by a name such as :func:`forward_returns` gives, else by ``attrs["horizon"]``;
     1 when neither is there.
 
     >>> _horizon_of(pd.Series([0.1], name="SPY_ret_5d")), _horizon_of([0.1])
     (5, 1)
     """
-    horizon = getattr(returns, "attrs", {}).get("horizon")
-    if horizon is None:
-        named = re.search(r"(?:^|_)ret_(\d+)d$", str(getattr(returns, "name", "")))
-        horizon = named.group(1) if named else 1
-    return max(int(horizon), 1)
+    named = re.search(r"(?:^|_)ret_(\d+)d$", str(getattr(returns, "name", "")))
+    if named:
+        return max(int(named.group(1)), 1)
+    return max(int(getattr(returns, "attrs", {}).get("horizon", 1)), 1)
+
+
+def _overlap_factor(pnl: pd.Series, horizon: int) -> float:
+    """What to multiply a ratio of mean to deviation by when ``pnl`` overlaps.
+
+    ``pnl`` has a return for each session, held for ``horizon`` sessions, so successive
+    ones share price moves. The deviation that counts over many sessions is the root of
+    the variance plus twice the first ``horizon - 1`` autocovariances. A short sample can
+    make that sum negative: the autocovariances are then weighted down (Bartlett).
+
+    >>> _overlap_factor(pd.Series([0.1, -0.2, 0.3]), 1)
+    1.0
+    """
+    values = pnl.dropna().to_numpy(dtype=float)
+    lags = min(horizon, len(values))
+    if lags <= 1 or not values.var():
+        return 1.0
+    centered = values - values.mean()
+    covariances = np.array(
+        [centered[k:] @ centered[: len(values) - k] for k in range(lags)]
+    ) / len(values)
+    for weights in (np.ones(lags), 1 - np.arange(lags) / lags):
+        variance = 2 * (weights * covariances).sum() - covariances[0]
+        if variance > 1e-12 * covariances[0]:
+            return float(np.sqrt(covariances[0] / variance))
+    return 1.0
 
 
 # -- High-level: news → target frame ----------------------------------------

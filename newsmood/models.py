@@ -22,7 +22,7 @@ from typing import Callable, Iterable, Iterator, Optional, Sequence
 import numpy as np
 import pandas as pd
 
-from newsmood.targets import _horizon_of
+from newsmood.targets import _horizon_of, _overlap_factor
 
 
 # -- Splits ------------------------------------------------------------------
@@ -143,8 +143,8 @@ def long_short_sharpe(
     transaction cost in basis points is subtracted when the sign flips.
 
     Returns over ``h`` sessions (a Series named like ``ret_5d``) are held for ``h``
-    sessions: there are ``252 / h`` such periods in a year, and a position replaces
-    the one taken ``h`` sessions before.
+    sessions: a position replaces the one taken ``h`` sessions before, and the ratio
+    is that of the ``h`` positions held at a time, whose returns overlap.
     """
     horizon = _horizon_of(y_true)
     a = pd.Series(y_true, dtype=float)
@@ -164,7 +164,7 @@ def long_short_sharpe(
     if std == 0 or not np.isfinite(std):
         return float("nan")
     # Annualize assuming 252 trading sessions
-    return float((pnl.mean() / std) * np.sqrt(252 / horizon))
+    return float((pnl.mean() / std) * np.sqrt(252)) * _overlap_factor(pnl, horizon)
 
 
 # -- Fit / predict -----------------------------------------------------------

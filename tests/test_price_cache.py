@@ -60,6 +60,25 @@ def test_a_cache_of_an_earlier_version_is_completed(downloads, tmp_path):
     assert prices.index.min() == pd.Timestamp("2023-01-02")
 
 
+def test_a_later_period_leaves_no_gap(downloads, tmp_path):
+    for start, end in [("2021-06-01", "2021-09-01"), ("2023-01-02", "2023-03-01")]:
+        get_ohlcv("SPY", start=start, end=end, cache_root=str(tmp_path))
+    prices = get_ohlcv("SPY", start="2021-06-01", end="2023-02-28", cache_root=str(tmp_path))
+    assert len(prices) == len(pd.bdate_range("2021-06-01", "2023-02-28"))
+    assert len(downloads) == 2
+
+
+def test_a_gap_that_an_earlier_version_left_is_filled(downloads, tmp_path):
+    whole = get_ohlcv("SPY", start="2021-06-01", end="2023-03-01", cache_root=str(tmp_path))
+    whole.drop(whole.loc["2022"].index).to_parquet(tmp_path / "SPY.parquet")
+    for _ in range(2):
+        prices = get_ohlcv("SPY", start="2022-06-01", end="2023-02-01", cache_root=str(tmp_path))
+        assert len(prices) == len(pd.bdate_range("2022-06-01", "2023-02-01"))
+    assert len(downloads) == 2
+    prices = get_ohlcv("SPY", start="2021-06-01", end="2023-02-01", cache_root=str(tmp_path))
+    assert len(prices) == len(pd.bdate_range("2021-06-01", "2023-02-01"))
+
+
 def test_no_end_twice(downloads, tmp_path):
     first = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))
     second = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))
