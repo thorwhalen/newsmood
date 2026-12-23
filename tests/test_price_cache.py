@@ -79,6 +79,31 @@ def test_a_gap_that_an_earlier_version_left_is_filled(downloads, tmp_path):
     assert len(prices) == len(pd.bdate_range("2021-06-01", "2023-02-01"))
 
 
+def test_a_failed_refresh_leaves_the_prices_that_are_there(
+    downloads, tmp_path, monkeypatch, caplog
+):
+    old = get_ohlcv("SPY", start="2024-01-01", end="2024-03-01", cache_root=str(tmp_path))
+    old.to_parquet(tmp_path / "SPY.parquet")  # as an earlier version left it
+
+    def fail(*args, **kwargs):
+        raise ConnectionError("offline")
+
+    monkeypatch.setattr(sys.modules["yfinance"], "download", fail)
+    asked = dict(end="2024-02-15", cache_root=str(tmp_path))
+    prices = get_ohlcv("SPY", start="2024-01-02", **asked)
+    assert len(prices) == len(pd.bdate_range("2024-01-02", "2024-02-15"))
+    assert "may have a gap" in caplog.text
+    with pytest.raises(ConnectionError):  # older prices are not there
+        get_ohlcv("SPY", start="2023-01-02", **asked)
+
+
+def test_no_start_with_a_cache_of_an_earlier_version(downloads, tmp_path):
+    old = get_ohlcv("SPY", start="2024-01-01", end="2024-03-01", cache_root=str(tmp_path))
+    old.to_parquet(tmp_path / "SPY.parquet")
+    prices = get_ohlcv("SPY", start=None, end="2024-02-15", cache_root=str(tmp_path))
+    assert len(prices) == len(pd.bdate_range("2024-01-01", "2024-02-15"))
+
+
 def test_no_end_twice(downloads, tmp_path):
     first = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))
     second = get_ohlcv("SPY", start="2024-01-01", cache_root=str(tmp_path))

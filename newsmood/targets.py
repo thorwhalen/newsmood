@@ -159,6 +159,15 @@ def _lacks_history(cached: pd.DataFrame, start: Optional[pd.Timestamp]) -> bool:
     return start is not None and start < pd.Timestamp(fetched_from)
 
 
+def _spans(
+    cached: pd.DataFrame, start: Optional[pd.Timestamp], end: pd.Timestamp
+) -> bool:
+    """Whether the cached sessions begin and end where asked, give or take a holiday."""
+    first, last = cached.index.min(), cached.index.max()
+    begins = start is None or first <= start + pd.Timedelta(days=5)
+    return begins and last >= end - pd.Timedelta(days=5)
+
+
 def get_ohlcv(
     ticker: str,
     *,
@@ -205,24 +214,35 @@ def get_ohlcv(
     )
 
     if need_fetch:
-        import yfinance as yf
-
         fetch_start = pd.Timestamp(start_ts)
         fetch_end = end_ts if end is not None else None
         if lacks_history:
             fetch_end = None
-            fetch_start = min(fetch_start, cached.index.min())
+            first_cached = cached.index.min()
+            fetch_start = first_cached if start is None else min(start_ts, first_cached)
         elif cached is not None:
             # Refetch only the tail
             fetch_start = cached.index.max() - pd.Timedelta(days=7)
-        new = yf.download(
-            ticker,
-            start=fetch_start.strftime("%Y-%m-%d"),
-            end=fetch_end.strftime("%Y-%m-%d") if fetch_end is not None else None,
-            auto_adjust=auto_adjust,
-            progress=False,
-            threads=False,
-        )
+        try:
+            import yfinance as yf
+
+            new = yf.download(
+                ticker,
+                start=fetch_start.strftime("%Y-%m-%d"),
+                end=fetch_end.strftime("%Y-%m-%d") if fetch_end is not None else None,
+                auto_adjust=auto_adjust,
+                progress=False,
+                threads=False,
+            )
+        except Exception as e:
+            if cached is None or not _spans(cached, start_ts, end_ts):
+                raise
+            _logger.warning(
+                "Could not refresh the OHLCV cache for %s, which may have a gap: %s",
+                ticker,
+                e,
+            )
+            new = pd.DataFrame()
         if isinstance(new.columns, pd.MultiIndex):
             new.columns = new.columns.get_level_values(0)
         if not new.empty:
@@ -301,7 +321,9 @@ def _overlap_factor(pnl: pd.Series, horizon: int) -> float:
     ``pnl`` has a return for each session, held for ``horizon`` sessions, so successive
     ones share price moves. The deviation that counts over many sessions is the root of
     the variance plus twice the first ``horizon - 1`` autocovariances. A short sample can
-    make that sum negative: the autocovariances are then weighted down (Bartlett).
+    make that sum tiny or negative, so it is never taken below the same sum with the
+    autocovariances weighted down (Bartlett). A ratio over fewer than some ten horizons
+    is a rough guess all the same.
 
     >>> _overlap_factor(pd.Series([0.1, -0.2, 0.3]), 1)
     1.0
@@ -314,11 +336,13 @@ def _overlap_factor(pnl: pd.Series, horizon: int) -> float:
     covariances = np.array(
         [centered[k:] @ centered[: len(values) - k] for k in range(lags)]
     ) / len(values)
-    for weights in (np.ones(lags), 1 - np.arange(lags) / lags):
-        variance = 2 * (weights * covariances).sum() - covariances[0]
-        if variance > 1e-12 * covariances[0]:
-            return float(np.sqrt(covariances[0] / variance))
-    return 1.0
+    variance = max(
+        2 * (weights * covariances).sum() - covariances[0]
+        for weights in (np.ones(lags), 1 - np.arange(lags) / lags)
+    )
+    if variance <= 1e-12 * covariances[0]:
+        return 1.0
+    return float(np.sqrt(covariances[0] / variance))
 
 
 # -- High-level: news → target frame ----------------------------------------

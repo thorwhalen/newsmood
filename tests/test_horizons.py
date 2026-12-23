@@ -72,10 +72,19 @@ def test_costs_of_the_quick_sharpe_are_those_of_each_part(returns):
     assert charged == pytest.approx(free, abs=0.01)  # no part ever changes its position
 
 
-def test_a_short_sample_still_has_a_ratio(returns):
-    for start in range(0, 2000, 40):
-        few = returns["ret_20d"].iloc[start : start + 30]
-        assert np.isfinite(long_short_sharpe(few, np.sign(few.shift(3).fillna(1.0))))
+@pytest.mark.parametrize("horizon, sessions", [(5, 30), (5, 60), (20, 60)])
+def test_a_short_sample_has_a_ratio_near_that_of_holding_day_by_day(
+    returns, horizon, sessions
+):
+    daily = returns["ret_1d"]
+    positions = pd.Series(_signals(daily)["restless"], index=daily.index)
+    errors = []
+    for start in range(0, SESSIONS - 100, 20):
+        few = slice(start, start + sessions)
+        pnl, _ = _day_by_day(daily[few], positions[few], horizon, cost_bps=0.0)
+        sharpe = long_short_sharpe(returns[f"ret_{horizon}d"][few], positions[few])
+        errors.append(sharpe - pnl.mean() / pnl.std() * 252**0.5)
+    assert np.abs(errors).max() < 10 and np.std(errors) < 2.5
 
 
 def test_a_missing_return_leaves_the_equity_as_it_is():
